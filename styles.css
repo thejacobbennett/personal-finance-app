@@ -127,3 +127,25 @@ input[type=color]{height:42px;padding:5px;cursor:pointer}.settings-grid .actions
  .theme-swatches{grid-template-columns:repeat(3,minmax(0,1fr))}
  .theme-swatch{font-size:12px;padding:8px;min-height:62px}
 }
+
+/* Merchant spending analysis */
+.merchant-controls{align-items:end;flex-wrap:wrap}
+.merchant-controls label{flex:1 1 170px;min-width:0}
+.merchant-list{display:grid;border-top:1px solid var(--border,#e0e6e2);margin:14px 0}
+.merchant-row{display:grid;grid-template-columns:minmax(150px,1.55fr) repeat(5,minmax(95px,1fr));gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--border,#e0e6e2)}
+.merchant-name{display:flex;gap:9px;align-items:flex-start;min-width:0}
+.merchant-name>div{min-width:0;overflow-wrap:anywhere}
+.merchant-rank{font-size:12px;font-weight:600;color:#687774;min-width:20px;padding-top:3px;font-variant-numeric:tabular-nums}
+.merchant-link,.merchant-metric{background:none;border:0;padding:0;text-align:left;color:var(--accent);font:inherit;font-weight:700;min-height:0;box-shadow:none;border-radius:0;overflow-wrap:anywhere}
+.merchant-link:hover,.merchant-metric:hover{text-decoration:underline;background:none}
+.merchant-trend-link{margin-top:3px}
+.merchant-stat{min-width:0;display:grid;gap:4px;align-content:start;font-variant-numeric:tabular-nums}
+.merchant-stat>span{font-size:11px;color:#687774;line-height:1.15}
+.merchant-stat>b,.merchant-stat>button{font-size:14px;line-height:1.25;overflow-wrap:anywhere}
+.merchant-watch{display:grid;gap:0;margin:8px 0 15px}
+.merchant-watch-row{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:11px 0;border-bottom:1px solid var(--border,#e0e6e2)}
+.merchant-watch-row>b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.merchant-chart{border-top:1px solid var(--border,#e0e6e2);padding-top:18px;margin-top:20px;scroll-margin-top:12px}
+#merchant-analysis{scroll-margin-top:12px}
+@media(max-width:1050px){.merchant-row{grid-template-columns:minmax(130px,1.3fr) repeat(2,minmax(90px,1fr));gap:10px 15px}.merchant-name{grid-row:span 2}}
+@media(max-width:720px){.merchant-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 9px;padding:13px 0}.merchant-name{grid-row:auto;grid-column:1/-1}.merchant-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.merchant-controls label:last-child{grid-column:1/-1}.merchant-stat>span{font-size:11px}.merchant-stat>b,.merchant-stat>button{font-size:14px}.merchant-watch-row>b{font-size:15px}}

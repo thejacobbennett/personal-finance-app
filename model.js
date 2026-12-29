@@ -119,6 +119,31 @@ function householdPlan(rows,year,style='Motivated',benchmark=6,desiredContributi
 
 }
 
+// Use the categorized merchant label, with narrow aliases for common chain variants.
+function merchantIdentity(t){
+ const label=String(t.merchant||t.raw||'Unidentified merchant').trim()||'Unidentified merchant',clean=norm(label).replace(/[^\p{L}\p{N}]+/gu,' ').trim(),compact=clean.replace(/\s+/g,'');
+ if(/^(chickfil(a|a\d+)|chickfila(store|restaurant|mobile|online|order)\w*)$/.test(compact)||/^chick\s*fil\s*a(?:\s|$)/.test(clean))return {key:'chick-fil-a',name:'Chick-fil-A'};
+ if(/^whole\s*foods?(?:\s|$)/.test(clean)||/^wfm(?:\s|$)/.test(clean)||/^wholefoods(?:market)?\d+$/.test(compact))return {key:'whole-foods',name:'Whole Foods'};
+ return {key:clean||norm(label),name:label};
+}
+function merchantReviewableKeys(rows,settings={}){
+ const observed=new Map();
+ for(const t of rows){if(!['Expense','Refund'].includes(t.flow))continue;const key=protectionKey(t.category,t.sub);observed.set(key,Boolean(observed.get(key)||protectedDefault(t)))}
+ return new Set([...observed].filter(([key,auto])=>{const mode=settings[key]?.mode||'auto';return mode!=='protected'&&(mode!=='auto'||!auto)}).map(([key])=>key))
+}
+function merchantAnalysis(rows,{asOf,keys=[],priorKeys=[],earlierKeys=[],recentKeys=[],partialMonth=null,settings={},scope='reviewable',category=null,sub=null}={}){
+ const observed=rows.filter(t=>!asOf||t.budget<=asOf),eligible=merchantReviewableKeys(observed,settings),periods=[new Set(keys),new Set(priorKeys),new Set(earlierKeys),new Set(recentKeys)],priorComparable=keys.length>0&&priorKeys.length===keys.length&&[keys,priorKeys].every(k=>periodSummary(observed,k).complete)&&!keys.includes(partialMonth)&&!priorKeys.includes(partialMonth),benchmarkComparable=earlierKeys.length>0&&recentKeys.length>0;
+ const out=new Map(),fresh=()=>({net:0,gross:0,count:0});
+ for(const t of observed){
+  if(!['Expense','Refund'].includes(t.flow)||category&&t.category!==category||sub&&t.sub!==sub)continue;
+  const pkey=protectionKey(t.category,t.sub);if(scope==='reviewable'&&!eligible.has(pkey))continue;
+  const {key,name}=merchantIdentity(t);let g=out.get(key);if(!g)out.set(key,g={key,name,periods:periods.map(fresh),allowedKeys:new Set(),categories:new Map()});g.allowedKeys.add(pkey);
+  for(let i=0;i<periods.length;i++){if(!periods[i].has(t.budget))continue;const m=g.periods[i],v=spend(t);m.net+=v;if(t.flow==='Expense'&&v>0){m.gross+=v;m.count++}if(i===0)g.categories.set(t.category,(g.categories.get(t.category)||0)+v)}
+ }
+ const merchants=[...out.values()].map(g=>{const [now,prior,earlier,recent]=g.periods,healthy=benchmarkComparable?earlier.net/earlierKeys.length:null,latest=benchmarkComparable?recent.net/recentKeys.length:null;return {key:g.key,name:g.name,allowedKeys:[...g.allowedKeys],categories:[...g.categories].sort((a,b)=>b[1]-a[1]).map(x=>x[0]),total:now.net,purchases:now.count,average:now.count?now.gross/now.count:null,prior:priorComparable?prior.net:null,priorChange:priorComparable?now.net-prior.net:null,healthy,recent:latest,gap:benchmarkComparable?latest-healthy:null,hasPeriod:now.net!==0||now.count>0,healthyPurchases:benchmarkComparable?earlier.count/earlierKeys.length:null,recentPurchases:benchmarkComparable?recent.count/recentKeys.length:null,hasBenchmark:earlier.net!==0||recent.net!==0||earlier.count>0||recent.count>0}}).filter(g=>g.hasPeriod||g.hasBenchmark||g.prior!==null&&g.prior!==0).sort((a,b)=>b.total-a.total||a.name.localeCompare(b.name));
+ return {merchants,priorComparable,benchmarkComparable}
+}
+
 // Calendar-aware periods across year boundaries; no estimates for absent observations.
 const shiftMonth=(m,n)=>{const [y,k]=m.split('-').map(Number),i=y*12+k-1+n;return String(Math.floor(i/12))+'-'+String((i%12+12)%12+1).padStart(2,'0')};
 function monthRange(start,end){const out=[];for(let x=start;x<=end&&out.length<1200;x=shiftMonth(x,1))out.push(x);return out}
@@ -171,5 +196,5 @@ function bucketRollingValues(buckets,monthly,kind='flow'){
 function seriesExtrema(values){const valid=values.map((v,i)=>({v,i})).filter(x=>finite(x.v));if(valid.length<2)return {high:-1,low:-1};let high=valid[0],low=valid[0];for(const x of valid){if(x.v>high.v)high=x;if(x.v<low.v)low=x}return high.v===low.v?{high:-1,low:-1}:{high:high.i,low:low.i}}
 function compareSeries(values,references,relative=false){return values.map((v,i)=>Number.isFinite(v)&&Number.isFinite(references[i])&&(!relative||references[i]>0)?relative?(v-references[i])/references[i]:v-references[i]:null)}
 
-return {shiftMonth,monthRange,periodKeys,priorPeriodKeys,monthlyStats,periodSummary,comparisonKeys,comparisonValues,rollingMonthlyValues,trendHistoryKeys,cadenceMonths,calendarBuckets,bucketSeries,bucketComparisonValues,bucketRollingValues,seriesExtrema,compareSeries,householdPlan,trendValues,chartDomain,C,money,exact,month,norm,date,spend,inc,regular,sum,csv,fingerprint,parseImport,merge,metrics,group,payment,growth,monthsTo,forecast};
+return {shiftMonth,monthRange,periodKeys,priorPeriodKeys,monthlyStats,periodSummary,comparisonKeys,comparisonValues,rollingMonthlyValues,trendHistoryKeys,cadenceMonths,calendarBuckets,bucketSeries,bucketComparisonValues,bucketRollingValues,seriesExtrema,compareSeries,householdPlan,merchantIdentity,merchantAnalysis,protectionKey,trendValues,chartDomain,C,money,exact,month,norm,date,spend,inc,regular,sum,csv,fingerprint,parseImport,merge,metrics,group,payment,growth,monthsTo,forecast};
 })(); if(typeof module!=='undefined')module.exports=Model;
