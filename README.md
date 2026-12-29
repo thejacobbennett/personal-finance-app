@@ -5,20 +5,28 @@
 A personal finance workspace for understanding spending, comparing income and expenses, setting achievable savings targets and planning for major household goals. The responsive app runs on GitHub Pages; an authenticated Supabase workspace can sync privately across devices. The public repository and demo contain **synthetic data only**.
 
 ## Overview
+![Overview showing fictional demo data](docs/screenshots/overview.jpg)
+
 - Track net spending, actual and smoothed regular income, cash margin and spending-to-income ratios.
 - Use As of Month with YTD, MTD or rolling 12-month periods and matched historical comparisons.
 - Change the trend view to monthly, cumulative, period change, rolling average or indexed values; select month labels or chart points to drill into detail.
 
 ## Spending and transactions
+![Category drill-through and subcategory breakdown using fictional data](docs/screenshots/hierarchy.jpg)
+
 - Expand category and subcategory hierarchies, toggle chart legends, isolate a category and drill to its transactions.
 - Import checking, credit card or previously categorized CSV files. Review potential duplicates and correct category, subcategory, flow, budget month and merchant.
 - Transfers and card payments are excluded from net spending; debt obligations and credit card interest are separately classified. Review ambiguous cases before relying on totals.
 - Request AI-assisted category/subcategory suggestions for review-flagged expenses. Suggestions are explicitly approved before updating records; the app reuses prior descriptions and human corrections during imports.
 
 ## Savings planning
+![Savings intensity and earlier spending benchmark with fictional data](docs/screenshots/plan.jpg)
+
 - Compare prior spending habits with current expenses; preserve protected commitments including new tuition or other recurring obligations.
 - Set category targets, adjustable spending intensity and specific savings goals.
 - Explore growth assumptions, recurring contributions, down-payment requirements, mortgage scenarios and dated market benchmarks. Projections are hypothetical, not quotes or investment recommendations.
+
+![Savings growth and house-fund scenarios with fictional data](docs/screenshots/growth.jpg)
 
 ## Shared household and private data
 Sign up using an email and password, verify the email, then sign in from **Imports → Private cloud workspace**. The designated owner can invite members using their verified email; share the live app URL with the invitee. Invited members can edit the same household, and the owner can remove access. You can switch between accessible households. Invitations expire after 30 days and are not sent automatically by email.
