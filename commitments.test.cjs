@@ -5,3 +5,8 @@ let a=M.householdPlan(rows,'2026','Aggressive');assert.equal(a.earlier,M.C(1100)
 let key=JSON.stringify(['Kids & education','Tuition / school expenses']);let b=M.householdPlan(rows,'2026','Focused',6,M.C(2500),{[key]:{mode:'protected',monthly:M.C(1250)}});assert.equal(b.protectedMonthly,M.C(1250));assert.equal(b.adjustedEarlier,M.C(1750));assert.ok(b.list.find(x=>x.name==='Kids & education').target>=M.C(1250));assert.ok(M.sum(b.list,x=>x.target)>M.C(1000));
 let c=M.householdPlan(rows,'2026','Aggressive',6,M.C(2000),{[key]:{mode:'reviewable'}});assert.equal(c.protectedMonthly,0);assert.equal(c.adjustedEarlier,M.C(900));
 console.log('PASS: obligation-adjusted benchmark, discontinued childcare, new tuition, forward overrides, adjustable classification and protected floors');
+
+for(const [style,expected] of [['Steady',320],['Motivated',680],['Aggressive',800]]){const p=M.householdPlan(rows,'2026',style);assert.ok(Math.abs(p.baseline-M.sum(p.list,x=>x.target)-M.C(expected))<.001);assert.ok(p.list.every(x=>x.target>=x.fixed));assert.deepEqual(p.earlierKeys,['2026-01','2026-02','2026-03','2026-04','2026-05','2026-06']);assert.equal(p.recentMonths,5);}
+const incomplete=M.householdPlan(rows,'2026','Aggressive',6,0,{}, {asOf:'2026-06'});assert.equal(incomplete.comparable,false);assert.equal(incomplete.historicalGap,0);
+const chosen=M.householdPlan(rows,'2026','Motivated',6,0,{}, {asOf:'2026-11',referenceStart:'2026-02',referenceEnd:'2026-05',excludeMonth:'2026-11'});assert.equal(chosen.earlierMonths,4);assert.deepEqual(chosen.recentKeys,['2026-06','2026-07','2026-08','2026-09','2026-10']);assert.ok(chosen.comparable);
+console.log('PASS: scenario gradient, custom benchmark, incomplete month exclusion and insufficient history');

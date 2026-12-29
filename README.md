@@ -9,7 +9,8 @@ A personal finance workspace for understanding spending, comparing income and ex
 
 - Track net spending, actual and smoothed regular income, cash margin and spending-to-income ratios.
 - Use As of Month with YTD, MTD or rolling 12-month periods and matched historical comparisons.
-- Change the trend view to monthly, cumulative, period change, rolling average or indexed values; select month labels or chart points to drill into detail.
+- Change the trend view to monthly, cumulative, period change, rolling average or indexed values; comparison controls appear only in each chart’s change-vs-comparison views. Each chart keeps its own comparison basis. Select month labels or chart points to drill into detail. Actual income is initially hidden in trend legends; turn it on whenever needed.
+- Compare financial ratios with labeled planning references. The app distinguishes take-home debt burden from lender gross-income DTI and identifies the modeled emergency reserve.
 
 ## Spending and transactions
 ![Category drill-through and subcategory breakdown using fictional data](docs/screenshots/hierarchy.jpg)
@@ -23,7 +24,8 @@ A personal finance workspace for understanding spending, comparing income and ex
 ![Savings intensity and earlier spending benchmark with fictional data](docs/screenshots/plan.jpg)
 
 - Compare prior spending habits with current expenses; preserve protected commitments including new tuition or other recurring obligations.
-- Set category targets, adjustable spending intensity and specific savings goals.
+- Set category targets directly in the Plan tab; switch between targets, target tracking, spending changes, protected commitments and goals.
+- Select a healthy reference period (first 3, 4, 5, 6 or 9 months, or a custom date range). Recent spending uses completed observed months after the reference period, with the latest incomplete month excluded. Steady, Motivated and Aggressive recover 40%, 85% and 100% of the obligation-adjusted historical gap, respectively, subject to protected floors and custom budget overrides. Spending reductions are separate from net cash margin; they do not guarantee cash savings.
 - Explore growth assumptions, recurring contributions, down-payment requirements, mortgage scenarios and dated market benchmarks. Projections are hypothetical, not quotes or investment recommendations.
 
 ![Savings growth and house-fund scenarios with fictional data](docs/screenshots/growth.jpg)

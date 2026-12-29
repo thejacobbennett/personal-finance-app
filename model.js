@@ -81,10 +81,11 @@ function trendValues(s,mode,{kind='flow',benchmark=6,window=3}={}){
 // Compare like-for-like: freeze current protected subcategory obligations, not old category totals.
 const protectedDefault=t=>norm(t.kind)==='fixed'||['Debt payments','Financial costs','Giving','Needs review'].includes(t.category)||norm(t.kind)==='periodic'&&((t.category==='Health & wellness'&&/medical|therapy|dental|vision|prescription/i.test(t.sub))||(t.category==='Kids & education'&&/curriculum|tuition|school fees/i.test(t.sub)));
 const protectionKey=(category,sub)=>JSON.stringify([category,sub]);
-function householdPlan(rows,year,style='Motivated',benchmark=6,desiredContribution=200000,commitmentSettings={}){
- const m=metrics(rows,year),earlier=m.monthly.filter(x=>x.count&&Number(x.m.slice(-2))<=benchmark&&!(year==='2026'&&x.m.endsWith('-12'))),later=m.monthly.filter(x=>x.count&&Number(x.m.slice(-2))>benchmark&&!(year==='2026'&&x.m.endsWith('-12')));
- const recent=later.length?later:earlier,earlierSet=new Set(earlier.map(x=>x.m)),recentSet=new Set(recent.map(x=>x.m)),earlyRows=rows.filter(t=>earlierSet.has(t.budget)),recentRows=rows.filter(t=>recentSet.has(t.budget)),n=recent.length||1,ne=earlier.length||1,earlySum=sum(earlyRows,spend)/ne;
- const intensity={Steady:.08,Motivated:.15,Aggressive:.28,Focused:.40}[style]??.15;
+function householdPlan(rows,year,style='Motivated',benchmark=6,desiredContribution=200000,commitmentSettings={},period={}){
+ const asOf=period.asOf||year+'-12',m=metrics(rows.filter(t=>t.budget<=asOf),year),start=period.referenceStart||year+'-01',end=period.referenceEnd||year+'-'+String(benchmark).padStart(2,'0'),latestDate=rows.map(t=>t.date).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d||'')).sort().at(-1),partial=period.excludeMonth??(latestDate&&Number(latestDate.slice(-2))<new Date(Number(latestDate.slice(0,4)),Number(latestDate.slice(5,7)),0).getDate()?latestDate.slice(0,7):null);
+ const keys=[...new Set(rows.map(t=>t.budget))].filter(k=>k<=asOf&&k!==partial).sort(),earlier=keys.filter(k=>k>=start&&k<=end),later=keys.filter(k=>k>end&&k>=year+'-01'),comparable=earlier.length>0&&later.length>0;
+ const recent=later.length?later:keys.filter(k=>k.startsWith(year)),earlierSet=new Set(earlier),recentSet=new Set(recent),earlyRows=rows.filter(t=>earlierSet.has(t.budget)),recentRows=rows.filter(t=>recentSet.has(t.budget)),n=recent.length||1,ne=earlier.length||1,earlySum=sum(earlyRows,spend)/ne;
+ const factor={Steady:.4,Motivated:.85,Aggressive:1,Focused:1}[style]??.85;
  const subMap=new Map();
  for(const [period,items] of [['earlier',earlyRows],['recent',recentRows]])for(const t of items){if(!['Expense','Refund'].includes(t.flow))continue;const key=protectionKey(t.category,t.sub);if(!subMap.has(key))subMap.set(key,{key,category:t.category,sub:t.sub,earlierRows:[],recentRows:[]});subMap.get(key)[period+'Rows'].push(t);}
  const obligations=[...subMap.values()].map(x=>{
@@ -96,28 +97,14 @@ function householdPlan(rows,year,style='Motivated',benchmark=6,desiredContributi
  const categoryNames=[...new Set(obligations.map(x=>x.category))];
  let list=categoryNames.map(name=>{
    const subs=obligations.filter(x=>x.category===name),prot=subs.filter(x=>x.protected),reviewable=subs.filter(x=>!x.protected),baseline=sum(subs,x=>x.recent),earlier=sum(subs,x=>x.earlier),protectedEarlier=sum(prot,x=>x.earlier),protectedRecent=sum(prot,x=>x.recent),fixed=sum(prot,x=>x.forward),reviewBaseline=sum(reviewable,x=>x.recent),reviewEarlier=sum(reviewable,x=>x.earlier),projectedBaseline=fixed+Math.max(0,reviewBaseline),adjustedEarlier=earlier-protectedEarlier+fixed;
-   let moderate=0,stretch=0;
-   for(const item of reviewable)for(const t of item.recentRows){const v=spend(t)/n,k=norm(t.kind);
-     if(k==='flexible'||item.mode==='reviewable'&&protectedDefault(t)){moderate+=v*intensity;stretch+=v*.95}
-     else if(k==='flexible essential'){moderate+=v*intensity*.35;stretch+=v*.35}
-     else if(k==='mixed'){stretch+=v*.75}
-     else if(k==='periodic'){stretch+=v*.8}
-   }
-   const hist=earlierSet.size?Math.max(0,Math.min(reviewBaseline-reviewEarlier,Math.max(0,reviewBaseline))):0;
-   return {name,baseline,earlier,adjustedEarlier,protectedEarlier,protectedRecent,fixed,projectedBaseline,reviewBaseline,reviewEarlier,moderate:Math.max(0,Math.min(Math.max(0,reviewBaseline),moderate)),hist,stretch:Math.max(0,Math.min(Math.max(0,reviewBaseline),Math.max(hist,stretch)))};
+   const hist=comparable?Math.max(0,Math.min(reviewBaseline-reviewEarlier,Math.max(0,reviewBaseline))):0;
+   return {name,baseline,earlier,adjustedEarlier,protectedEarlier,protectedRecent,fixed,projectedBaseline,reviewBaseline,reviewEarlier,hist};
  }).filter(x=>x.baseline!==0||x.earlier!==0||x.fixed!==0).sort((a,b)=>b.baseline-a.baseline);
  const base=sum(list,x=>x.baseline),projectedBase=sum(list,x=>x.projectedBaseline),adjustedEarlier=sum(list,x=>x.adjustedEarlier),protectedChange=sum(list,x=>x.fixed-x.protectedEarlier);
- const historicalCeiling=earlier.length?Math.min(projectedBase,Math.max(0,adjustedEarlier)):projectedBase;
- const desired=style==='Focused'&&m.smoothed>0?Math.max(0,Math.min(historicalCeiling,m.smoothed-desiredContribution)):historicalCeiling;
- if(style==='Aggressive'||style==='Focused'){
-  const capacity=sum(list,x=>x.hist),reduction=Math.min(Math.max(0,projectedBase-desired),capacity);
-  list=list.map(x=>({...x,cut:capacity?x.hist*reduction/capacity:0}));
-  if(style==='Focused'){
-   const extra=Math.max(0,projectedBase-desired-sum(list,x=>x.cut)),available=sum(list,x=>Math.max(0,x.stretch-x.cut));
-   list=list.map(x=>({...x,cut:x.cut+(available?Math.max(0,x.stretch-x.cut)*Math.min(extra,available)/available:0)}));
-  }
- }else list=list.map(x=>({...x,cut:x.moderate}));
- return {list:list.map(x=>({...x,target:Math.max(x.fixed,x.projectedBaseline-x.cut),saving:x.baseline-Math.max(x.fixed,x.projectedBaseline-x.cut)})),obligations:obligations.sort((a,b)=>b.forward-a.forward||b.recent-a.recent),baseline:base,projectedBaseline:projectedBase,earlier:earlySum,adjustedEarlier,protectedChange,protectedMonthly:sum(list,x=>x.fixed),earlierMonths:earlier.length,recentMonths:recent.length,ceiling:style==='Aggressive'||style==='Focused'?desired:null,monthlyIncome:m.smoothed};
+ const historicalGap=comparable?Math.max(0,projectedBase-Math.max(0,adjustedEarlier)):0,capacity=sum(list,x=>x.hist),reduction=Math.min(historicalGap*factor,capacity);
+ list=list.map(x=>({...x,cut:capacity?x.hist*reduction/capacity:0}));
+ return {list:list.map(x=>({...x,target:Math.max(x.fixed,x.projectedBaseline-x.cut),saving:x.baseline-Math.max(x.fixed,x.projectedBaseline-x.cut)})),obligations:obligations.sort((a,b)=>b.forward-a.forward||b.recent-a.recent),baseline:base,projectedBaseline:projectedBase,earlier:earlySum,adjustedEarlier,protectedChange,protectedMonthly:sum(list,x=>x.fixed),earlierMonths:earlier.length,recentMonths:recent.length,earlierKeys:earlier,recentKeys:recent,comparable,partial,referenceStart:start,referenceEnd:end,historicalGap,factor,ceiling:comparable?projectedBase-reduction:null,monthlyIncome:m.smoothed};
+
 }
 
 // Calendar-aware periods across year boundaries; no estimates for absent observations.
