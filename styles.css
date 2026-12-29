@@ -111,3 +111,19 @@ input[type=color]{height:42px;padding:5px;cursor:pointer}.settings-grid .actions
 @media(min-width:721px){
  .top-controls select,.chart-controls select,.toolbar select,.fields select,.field-group select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23526663' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;background-size:14px 14px;padding-right:27px}
 }
+
+/* The house is a single bold silhouette, independent of a device's font glyphs. */
+.home-mark::before{content:"";display:block;width:55%;height:55%;background:currentColor;clip-path:polygon(50% 2%,100% 43%,89% 43%,89% 98%,62% 98%,62% 65%,38% 65%,38% 98%,11% 98%,11% 43%,0 43%)}
+.brand{padding:0 2px;gap:11px}
+.brand .logo{width:52px;height:52px;flex:0 0 52px;border-radius:13px;box-shadow:0 0 0 3px var(--nav-highlight)}
+.brand strong{font-size:17px;letter-spacing:-.4px}
+.preview-logo{width:32px;height:32px;border-radius:8px}
+.theme-swatches{grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:9px}
+.theme-swatch{min-height:64px;padding:9px;gap:7px;line-height:1.2}
+.swatch-colors i{flex:1;min-width:0;max-width:32px;height:21px}
+@media(max-width:720px){
+ .mobile-household{gap:11px;font-size:15px;line-height:1.22}
+ .mobile-brand-icon{flex:0 0 40px;width:40px;height:40px;border-radius:11px}
+ .theme-swatches{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .theme-swatch{font-size:12px;padding:8px;min-height:62px}
+}

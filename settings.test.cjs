@@ -26,3 +26,17 @@ savedMarket.click('default-area-search');assert.ok(savedMarket.els.view.innerHTM
 demo.click('nav','Housing');assert.ok(demo.els.view.innerHTML.includes('value="DeFuniak Springs, FL"'));assert.ok(demo.els.view.innerHTML.includes('730 Pinewood Dr'));assert.ok(demo.els.view.innerHTML.includes('1397 S County Hwy 183'));
 demo.click('health-goals','Plan');assert.ok(demo.els.view.innerHTML.includes('What do the goal fields mean?'));demo.click('goal-add');for(const hint of ['Total amount you want to reach.','Money already set aside for this goal.','New savings planned each month.','Estimated annual yield, including compounding.','not bank transfers'])assert.ok(demo.els.dialog.innerHTML.includes(hint));
 console.log('PASS: new listing default, migration, custom area preservation, matching listing snapshot, and goal field definitions');
+
+const palettes={midnight:['#3d64ad','#14233c','#f1f5fb'],graphite:['#4a525a','#272c31','#f5f5f5'],coastal:['#14777b','#15474a','#edf7f7'],sandstone:['#825b33','#544033','#fbf7ef'],burgundy:['#963d50','#481e2d','#faf1f3'],lavender:['#7956a3','#3d2e56','#f7f3fd'],blush:['#a44f79','#593449','#fdf3f7'],golden:['#916008','#533d1b','#fff8e9']};
+const themeTest=boot();themeTest.click('nav','Settings');
+assert.equal((themeTest.els.view.innerHTML.match(/data-act="theme-preset"/g)||[]).length,13);
+for(const [key,[accent,sidebar,background]] of Object.entries(palettes)){
+ assert.ok(themeTest.els.view.innerHTML.includes('data-value="'+key+'"'));
+ const form={id:'appearance-form',elements:Object.fromEntries(Object.entries({name:'Fixture Household',theme:'forest',accent:'#287a61',sidebar:'#132f2b',background:'#f6f7f4',density:'comfortable'}).map(([k,v])=>[k,{value:v}]))};
+ themeTest.els['appearance-form']=form;themeTest.click('theme-preset',key);
+ assert.equal(form.elements.theme.value,key);assert.equal(form.elements.accent.value,accent);assert.equal(form.elements.sidebar.value,sidebar);assert.equal(form.elements.background.value,background);
+ themeTest.events.submit({preventDefault(){},target:form});assert.equal(themeTest.styles['--primary-bg'],accent);assert.equal(themeTest.styles['--nav'],sidebar);assert.equal(themeTest.styles['--bg'],background);
+ const restored=boot({seed:themeTest.saved});assert.equal(restored.styles['--bg'],background);assert.equal(restored.styles['--nav'],sidebar);
+}
+assert.ok(fs.readFileSync('index.html','utf8').includes('logo home-mark'));assert.ok(fs.readFileSync('index.html','utf8').includes('mobile-brand-icon home-mark'));
+console.log('PASS: all eight new themes preview, save and restore; 13 preset choices; house marks on both layouts');
