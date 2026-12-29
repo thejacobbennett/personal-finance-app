@@ -1,0 +1,138 @@
+/* Household Finance: calendar-aware, cents-based financial model. No network calls. */
+const Model=(()=>{
+const C=s=>Math.round(Number(s||0)*100),money=c=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(c/100),exact=c=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(c/100);
+const month=d=>d.slice(0,7),norm=s=>String(s??'').toLowerCase().replace(/\s+/g,' ').trim(),date=s=>{s=String(s||'').trim();if(/^\d{4}-\d{2}-\d{2}$/.test(s))return s;const m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);return m?(m[3].length===2?'20'+m[3]:m[3])+'-'+m[1].padStart(2,'0')+'-'+m[2].padStart(2,'0'):''};
+const spend=t=>['Expense','Refund'].includes(t.flow)?-t.amount:0,inc=t=>t.flow==='Income'?t.amount:0,regular=t=>t.flow==='Income'&&!/bonus|extra payroll/i.test(t.sub)?t.amount:0;
+const sum=(arr,f)=>arr.reduce((a,x)=>a+f(x),0);
+function csv(text){const rows=[];let row=[],v='',quoted=false;for(let i=0;i<text.length;i++){const ch=text[i];if(ch==='"'){if(quoted&&text[i+1]==='"'){v+='"';i++;}else quoted=!quoted;}else if(ch===','&&!quoted){row.push(v);v='';}else if((ch==='\n'||ch==='\r')&&!quoted){if(ch==='\r'&&text[i+1]==='\n')i++;row.push(v);if(row.some(x=>x!==''))rows.push(row);row=[];v='';}else v+=ch;}if(quoted)throw Error('Unclosed CSV quote');if(v||row.length){row.push(v);rows.push(row);}if(rows.length)rows[0][0]=rows[0][0].replace(/^\uFEFF/,'');return rows}
+function fingerprint(t){return [t.source,t.date,t.post,t.amount,norm(t.raw),norm(t.memo)].join('|')}
+const validDate=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;const x=new Date(s+'T00:00:00Z');return !isNaN(x)&&x.toISOString().slice(0,10)===s};
+const validMonth=s=>/^\d{4}-(0[1-9]|1[0-2])$/.test(s);
+function classify(raw,memo,type,amount,source,history){
+ const text=norm(raw+' '+memo),match=history.find(t=>t.source===source&&norm(t.raw)===norm(raw)&&norm(t.memo)===norm(memo)&&Math.sign(t.amount)===Math.sign(amount));
+ let base={merchant:raw.trim().slice(0,80),category:'Needs review',sub:amount<0?'Unidentified expense':'Unverified deposits / peer payments',kind:'Unknown',flow:amount<0?'Expense':'Unclassified inflow',review:true,note:'New import; verify classification.'};
+ if(source==='Chase'&&/^(Payment|Reversal)$/i.test(type)||/external withdrawal chase/i.test(text))return {...base,merchant:'Chase payment',category:'Transfer',sub:'Credit card payment / reversal',flow:'Transfer',kind:'Non-spending',review:false};
+ if(source==='Chase'&&type==='Adjustment')return {...base,category:'Credits',sub:'Card rewards / statement credits',flow:'Statement credit',kind:'Non-spending',review:true};
+ if(source==='Chase'&&type==='Fee')return {...base,category:'Financial costs',sub:/interest/.test(text)?'Credit card interest':'Annual fee',flow:amount<0?'Expense':'Refund',kind:'Financial cost',review:false};
+ if(/capital one.*transfer|transfer.*capital one/.test(text))return {...base,merchant:'Capital One',category:'Transfer',sub:'Capital One savings transfer',flow:'Transfer',kind:'Non-spending',review:true};
+ if(/transfer|rocket savings|overdraft protection deposit/.test(text)&&source!=='Chase')return {...base,category:'Transfer',sub:'Other account transfer',flow:'Transfer',kind:'Non-spending',review:true};
+ if(match)return {...base,merchant:match.merchant,category:match.category,sub:match.sub,kind:match.kind,flow:match.flow,review:match.review,note:'Matched prior transaction description.'};
+ if(source==='Chase'&&amount>0)return {...base,flow:'Refund',sub:'Unidentified refund'};
+ if(amount>0&&/payroll/.test(text))return {...base,category:'Income',sub:'Other payroll',flow:'Income',kind:'Non-spending',review:true};
+ return base;
+}
+function parseImport(text,history=[]){let all=csv(text),i=all.findIndex(r=>r.includes('Transaction ID')&&r.includes('Budget month')||r.includes('Transaction Number')&&r.includes('Amount Debit')||r.includes('Transaction Date')&&r.includes('Amount')&&r.includes('Type'));if(i<0)throw Error('Unsupported CSV. Use the categorized export, checking CSV, or Chase activity CSV.');let h=all[i],canonical=h.includes('Budget month'),chase=h.includes('Type')&&!canonical,rows=[],errors=[];for(let j=i+1;j<all.length;j++){let obj=Object.fromEntries(h.map((k,kindex)=>[k,all[j][kindex]??'']));try{
+ let source=canonical?obj.Source:chase?'Chase':'Checking',d=date(canonical?obj['Transaction date']:chase?obj['Transaction Date']:obj.Date),post=date(canonical?obj['Post date']:chase?obj['Post Date']:obj.Date)||d,raw=canonical?obj['Source description']:obj.Description,memo=canonical?obj['Source memo']:obj.Memo,amount=canonical?C(obj['Signed amount']):chase?C(obj.Amount):C(obj['Amount Debit'])+C(obj['Amount Credit']);
+ if(!source||!validDate(d)||!validDate(post)||!Number.isSafeInteger(amount)||!raw)throw Error('invalid date, source, amount or description');
+ const assigned=canonical?{merchant:obj.Merchant,category:obj.Category,sub:obj.Subcategory,kind:obj['Spending type'],flow:obj.Flow,review:obj['Needs review']==='Yes',note:obj['Classification note']}:classify(raw,memo,obj.Type,amount,source,history);
+ const t={...assigned,source,date:d,post,budget:canonical?obj['Budget month']:month(d),amount,raw,memo,sourceCat:canonical?obj['Source category']:obj.Category||'',sourceType:canonical?obj['Source type']:obj.Type||'Bank transaction',originalId:canonical?obj['Transaction ID']:chase?'':obj['Transaction Number']||'',canonical};
+ if(!validMonth(t.budget)||!t.category||!t.sub||!['Expense','Refund','Transfer','Income','Statement credit','Unclassified inflow'].includes(t.flow))throw Error('invalid budget month, category or flow');
+ if(canonical&&C(obj['Net spending'])!==spend(t))throw Error('net spending does not match flow and signed amount');
+ rows.push(t);
+ }catch(e){errors.push('Row '+(j+1)+': '+e.message)}}
+ return {rows,errors,format:canonical?'Categorized ledger':chase?'Chase activity':'Checking activity'};}
+function merge(existing,incoming){const out=existing.slice(),byId=new Set(existing.filter(t=>t.originalId).map(t=>t.source+'|'+t.originalId)),counts=new Map(),seen=new Map();for(const t of existing){let f=fingerprint(t);counts.set(f,(counts.get(f)||0)+1)}let skipped=0,ambiguous=0;
+ for(const t of incoming){let key=t.source+'|'+t.originalId,f=fingerprint(t),n=(seen.get(f)||0)+1;seen.set(f,n);if(t.originalId&&byId.has(key)){skipped++;continue}if(n<=(counts.get(f)||0)){skipped++;ambiguous++;continue}let id=typeof crypto!=='undefined'&&crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random();out.push({...t,id});if(t.originalId)byId.add(key)}
+ return {rows:out,added:out.length-existing.length,skipped,ambiguous};}
+const months=y=>Array.from({length:12},(_,i)=>y+'-'+String(i+1).padStart(2,'0'));
+function metrics(rows,y){let a=months(y).map(m=>{let r=rows.filter(t=>t.budget===m);return{m,spend:sum(r,spend),income:sum(r,inc),regular:sum(r,regular),debt:sum(r,t=>t.category==='Debt payments'?spend(t):0),count:r.length}});let reg=sum(a,x=>x.regular),covered=a.filter(x=>x.count).length;let denominator=y==='2026'&&covered===12?12:covered;return {monthly:a,regular:reg,smoothed:denominator?reg/denominator:0,covered,denominator,spend:sum(a,x=>x.spend),income:sum(a,x=>x.income)}}
+function group(rows){let groups={};for(const t of rows){if(!['Expense','Refund'].includes(t.flow))continue;const g=groups[t.category]??={name:t.category,total:0,rows:[],subs:{}};g.total+=spend(t);g.rows.push(t);const s=g.subs[t.sub]??={name:t.sub,total:0,rows:[]};s.total+=spend(t);s.rows.push(t)}return Object.values(groups).sort((a,b)=>b.total-a.total)}
+function payment(price,down,rate,years){let p=price*(1-down/100),r=rate/1200,n=years*12;if(!n||p<0||r<0)return 0;return r?p*r/(1-Math.pow(1+r,-n)):p/n}
+function growth(start,monthly,apy,months){let r=Math.pow(1+apy/100,1/12)-1;return r?start*Math.pow(1+r,months)+monthly*(Math.pow(1+r,months)-1)/r:start+monthly*months}
+function monthsTo(target,start,contrib,apy){if(start>=target)return 0;for(let m=1;m<=600;m++)if(growth(start,contrib,apy,m)>=target)return m;return null}
+function forecast(rows,year,intensity){let yr=rows.filter(t=>t.budget.startsWith(year));let complete=metrics(rows,year).monthly.filter(x=>x.count && !(year==='2026'&&x.m.endsWith('-12'))).map(x=>x.m);let recent=complete.filter(m=>m>=year+'-07');if(!recent.length)recent=complete;let base=yr.filter(t=>recent.includes(t.budget));const divisor=recent.length||1;return group(base).map(g=>{let cut=0;for(const t of g.rows){let v=spend(t),k=norm(t.kind);if(k==='flexible'&&!['Giving','Debt payments','Financial costs'].includes(t.category))cut+=v*intensity;else if(k==='flexible essential')cut+=v*intensity*.35;}let baseline=g.total/divisor;return {name:g.name,baseline,target:Math.max(0,baseline-Math.max(0,cut/divisor)),saving:Math.max(0,cut/divisor)}})}
+// Chart transformations work in the source series' units (cents, ratios, or index).
+const finite=v=>typeof v==='number'&&Number.isFinite(v);
+function trendValues(s,mode,{kind='flow',benchmark=6,window=3}={}){
+ const a=s.values,first=a.findIndex(finite),base=first>=0?a[first]:null,firstPositive=a.findIndex(v=>finite(v)&&v>0),indexBase=firstPositive>=0?a[firstPositive]:null;
+ const avg=a.slice(0,benchmark).filter(finite),benchmarkAvg=avg.length?sum(avg,x=>x)/avg.length:null;
+ const weighted=(start,end)=>{
+  let n=0,d=0,observed=0;
+  for(let j=start;j<=end;j++){
+   const x=s.numerators?.[j],y=s.denominators?.[j];
+   if(finite(x)&&finite(y)){n+=x;d+=y;observed++;}
+  }
+  return {value:d>0?n/d:null,observed};
+ };
+ let running=0;
+ return a.map((v,i)=>{
+  if(mode==='level')return finite(v)?v:null;
+  if(mode==='cumulative'&&kind==='ratio'){
+   // Include spend in covered zero-income periods; cumulative denominator is the sum of income.
+   if(!finite(s.numerators?.[i])||!finite(s.denominators?.[i]))return null;
+   return weighted(0,i).value;
+  }
+  if(mode==='rolling'&&kind==='ratio'){
+   if(i<window-1)return null;const r=weighted(i-window+1,i);return r.observed===window?r.value:null;
+  }
+  if(!finite(v))return null;
+  if(mode==='cumulative'){running+=v;return running;}
+  if(mode==='fromStart')return finite(base)?v-base:null;
+  if(mode==='change')return i>0&&finite(a[i-1])?v-a[i-1]:null;
+  if(mode==='relative')return i>0&&finite(a[i-1])&&a[i-1]>0?(v-a[i-1])/a[i-1]:null;
+  if(mode==='rolling'){if(i<window-1)return null;const w=a.slice(i-window+1,i+1);return w.every(finite)?sum(w,x=>x)/window:null;}
+  if(mode==='benchmark')return finite(benchmarkAvg)?v-benchmarkAvg:null;
+  if(mode==='index')return i>=firstPositive&&finite(indexBase)&&indexBase>0?v/indexBase*100:null;
+  if(mode==='earnings')return finite(s.referenceValues?.[i])?v-s.referenceValues[i]:null;
+  return v;
+ });
+}
+
+// Compare like-for-like: freeze current protected subcategory obligations, not old category totals.
+const protectedDefault=t=>norm(t.kind)==='fixed'||['Debt payments','Financial costs','Giving','Needs review'].includes(t.category)||norm(t.kind)==='periodic'&&((t.category==='Health & wellness'&&/medical|therapy|dental|vision|prescription/i.test(t.sub))||(t.category==='Kids & education'&&/curriculum|tuition|school fees/i.test(t.sub)));
+const protectionKey=(category,sub)=>JSON.stringify([category,sub]);
+function householdPlan(rows,year,style='Motivated',benchmark=6,desiredContribution=200000,commitmentSettings={}){
+ const m=metrics(rows,year),earlier=m.monthly.filter(x=>x.count&&Number(x.m.slice(-2))<=benchmark&&!(year==='2026'&&x.m.endsWith('-12'))),later=m.monthly.filter(x=>x.count&&Number(x.m.slice(-2))>benchmark&&!(year==='2026'&&x.m.endsWith('-12')));
+ const recent=later.length?later:earlier,earlierSet=new Set(earlier.map(x=>x.m)),recentSet=new Set(recent.map(x=>x.m)),earlyRows=rows.filter(t=>earlierSet.has(t.budget)),recentRows=rows.filter(t=>recentSet.has(t.budget)),n=recent.length||1,ne=earlier.length||1,earlySum=sum(earlyRows,spend)/ne;
+ const intensity={Steady:.08,Motivated:.15,Aggressive:.28,Focused:.40}[style]??.15;
+ const subMap=new Map();
+ for(const [period,items] of [['earlier',earlyRows],['recent',recentRows]])for(const t of items){if(!['Expense','Refund'].includes(t.flow))continue;const key=protectionKey(t.category,t.sub);if(!subMap.has(key))subMap.set(key,{key,category:t.category,sub:t.sub,earlierRows:[],recentRows:[]});subMap.get(key)[period+'Rows'].push(t);}
+ const obligations=[...subMap.values()].map(x=>{
+   const setting=commitmentSettings[x.key]||{},auto=[...x.recentRows,...x.earlierRows].some(protectedDefault),mode=setting.mode||'auto',protectedCost=mode==='protected'||mode==='auto'&&auto,earlier=sum(x.earlierRows,spend)/ne,recent=sum(x.recentRows,spend)/n;
+   // Refund-only periods do not create a negative forward commitment. Optional explicit monthly amounts win.
+   const forward=protectedCost?(setting.monthly!=null&&Number.isFinite(Number(setting.monthly))?Math.max(0,Number(setting.monthly)):Math.max(0,recent)):0;
+   return {...x,auto,mode,protected:protectedCost,earlier,recent,forward,override:setting.monthly??null};
+ });
+ const categoryNames=[...new Set(obligations.map(x=>x.category))];
+ let list=categoryNames.map(name=>{
+   const subs=obligations.filter(x=>x.category===name),prot=subs.filter(x=>x.protected),reviewable=subs.filter(x=>!x.protected),baseline=sum(subs,x=>x.recent),earlier=sum(subs,x=>x.earlier),protectedEarlier=sum(prot,x=>x.earlier),protectedRecent=sum(prot,x=>x.recent),fixed=sum(prot,x=>x.forward),reviewBaseline=sum(reviewable,x=>x.recent),reviewEarlier=sum(reviewable,x=>x.earlier),projectedBaseline=fixed+Math.max(0,reviewBaseline),adjustedEarlier=earlier-protectedEarlier+fixed;
+   let moderate=0,stretch=0;
+   for(const item of reviewable)for(const t of item.recentRows){const v=spend(t)/n,k=norm(t.kind);
+     if(k==='flexible'||item.mode==='reviewable'&&protectedDefault(t)){moderate+=v*intensity;stretch+=v*.95}
+     else if(k==='flexible essential'){moderate+=v*intensity*.35;stretch+=v*.35}
+     else if(k==='mixed'){stretch+=v*.75}
+     else if(k==='periodic'){stretch+=v*.8}
+   }
+   const hist=earlierSet.size?Math.max(0,Math.min(reviewBaseline-reviewEarlier,Math.max(0,reviewBaseline))):0;
+   return {name,baseline,earlier,adjustedEarlier,protectedEarlier,protectedRecent,fixed,projectedBaseline,reviewBaseline,reviewEarlier,moderate:Math.max(0,Math.min(Math.max(0,reviewBaseline),moderate)),hist,stretch:Math.max(0,Math.min(Math.max(0,reviewBaseline),Math.max(hist,stretch)))};
+ }).filter(x=>x.baseline!==0||x.earlier!==0||x.fixed!==0).sort((a,b)=>b.baseline-a.baseline);
+ const base=sum(list,x=>x.baseline),projectedBase=sum(list,x=>x.projectedBaseline),adjustedEarlier=sum(list,x=>x.adjustedEarlier),protectedChange=sum(list,x=>x.fixed-x.protectedEarlier);
+ const historicalCeiling=earlier.length?Math.min(projectedBase,Math.max(0,adjustedEarlier)):projectedBase;
+ const desired=style==='Focused'&&m.smoothed>0?Math.max(0,Math.min(historicalCeiling,m.smoothed-desiredContribution)):historicalCeiling;
+ if(style==='Aggressive'||style==='Focused'){
+  const capacity=sum(list,x=>x.hist),reduction=Math.min(Math.max(0,projectedBase-desired),capacity);
+  list=list.map(x=>({...x,cut:capacity?x.hist*reduction/capacity:0}));
+  if(style==='Focused'){
+   const extra=Math.max(0,projectedBase-desired-sum(list,x=>x.cut)),available=sum(list,x=>Math.max(0,x.stretch-x.cut));
+   list=list.map(x=>({...x,cut:x.cut+(available?Math.max(0,x.stretch-x.cut)*Math.min(extra,available)/available:0)}));
+  }
+ }else list=list.map(x=>({...x,cut:x.moderate}));
+ return {list:list.map(x=>({...x,target:Math.max(x.fixed,x.projectedBaseline-x.cut),saving:x.baseline-Math.max(x.fixed,x.projectedBaseline-x.cut)})),obligations:obligations.sort((a,b)=>b.forward-a.forward||b.recent-a.recent),baseline:base,projectedBaseline:projectedBase,earlier:earlySum,adjustedEarlier,protectedChange,protectedMonthly:sum(list,x=>x.fixed),earlierMonths:earlier.length,recentMonths:recent.length,ceiling:style==='Aggressive'||style==='Focused'?desired:null,monthlyIncome:m.smoothed};
+}
+
+// Calendar-aware periods across year boundaries; no estimates for absent observations.
+const shiftMonth=(m,n)=>{const [y,k]=m.split('-').map(Number),i=y*12+k-1+n;return String(Math.floor(i/12))+'-'+String((i%12+12)%12+1).padStart(2,'0')};
+function monthRange(start,end){const out=[];for(let x=start;x<=end&&out.length<1200;x=shiftMonth(x,1))out.push(x);return out}
+function periodKeys(asOf,period){return monthRange(period==='MTD'?asOf:period==='R12'?shiftMonth(asOf,-11):asOf.slice(0,4)+'-01',asOf)}
+function priorPeriodKeys(asOf,period){return periodKeys(shiftMonth(asOf,-12),period)}
+function monthlyStats(rows,keys){const g=new Map(keys.map(m=>[m,{m,count:0,spend:0,income:0,regular:0,debt:0}]));for(const t of rows){const a=g.get(t.budget);if(!a)continue;a.count++;a.spend+=spend(t);a.income+=inc(t);a.regular+=regular(t);if(t.category==='Debt payments')a.debt+=spend(t)}return [...g.values()]}
+function periodSummary(rows,keys,coverageRows=rows){const a=monthlyStats(rows,keys),coverage=monthlyStats(coverageRows,keys),covered=coverage.filter(x=>x.count).length;return {spend:sum(a,x=>x.spend),income:sum(a,x=>x.income),regular:sum(a,x=>x.regular),debt:sum(a,x=>x.debt),covered,expected:keys.length,complete:covered===keys.length,monthly:a}}
+function comparisonKeys(m,basis,customStart,customEnd){if(basis==='yearAgo')return [shiftMonth(m,-12)];if(basis==='priorYearAvg')return monthRange((Number(m.slice(0,4))-1)+'-01',(Number(m.slice(0,4))-1)+'-12');if(basis==='custom')return customStart&&customEnd&&customStart<=customEnd?monthRange(customStart,customEnd):[];if(/^trailing(3|6|12)$/.test(basis)){const n=Number(basis.slice(8));return monthRange(shiftMonth(m,-n),shiftMonth(m,-1))}return [shiftMonth(m,-1)]}
+function comparisonValues(keys,monthly,basis,customStart,customEnd,kind='flow'){
+ return keys.map(m=>{const refs=comparisonKeys(m,basis,customStart,customEnd);if(!refs.length)return null;const obs=refs.map(k=>monthly.get(k));if(obs.some(x=>!x||(kind==='ratio'? !Number.isFinite(x.numerator)||!Number.isFinite(x.denominator):!Number.isFinite(x.value))))return null;
+ if(kind==='ratio'){const n=sum(obs,x=>x.numerator??0),d=sum(obs,x=>x.denominator??0);return d>0?n/d:null}return sum(obs,x=>x.value)/obs.length});
+}
+function compareSeries(values,references,relative=false){return values.map((v,i)=>Number.isFinite(v)&&Number.isFinite(references[i])&&(!relative||references[i]>0)?relative?(v-references[i])/references[i]:v-references[i]:null)}
+
+return {shiftMonth,monthRange,periodKeys,priorPeriodKeys,monthlyStats,periodSummary,comparisonKeys,comparisonValues,compareSeries,householdPlan,trendValues,C,money,exact,month,norm,date,spend,inc,regular,sum,csv,fingerprint,parseImport,merge,metrics,group,payment,growth,monthsTo,forecast};
+})(); if(typeof module!=='undefined')module.exports=Model;

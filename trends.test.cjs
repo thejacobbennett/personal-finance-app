@@ -1,0 +1,16 @@
+const assert=require('node:assert/strict'),M=require('./model.js');
+const tv=(values,mode,opts={})=>M.trendValues({values},mode,opts);
+assert.deepEqual(tv([100,200,null,50],'cumulative'),[100,300,null,350]);
+assert.deepEqual(tv([100,200,null,50],'change'),[null,100,null,null]);
+assert.deepEqual(tv([0,100,200,null],'relative'),[null,null,1,null]);
+assert.deepEqual(tv([3,6,9,null,15,18,21],'rolling'),[null,null,6,null,null,null,18]);
+assert.deepEqual(tv([0,10,20,30],'index'),[null,100,200,300]);
+assert.deepEqual(tv([100,200,300],'benchmark',{benchmark:2}),[-50,50,150]);
+assert.deepEqual(tv([21000,22500,24000],'fromStart',{kind:'balance'}),[0,1500,3000]);
+assert.deepEqual(M.trendValues({values:[21000,22500,24000],referenceValues:[21000,22000,23000]},'earnings',{kind:'balance'}),[0,500,1000]);
+assert.deepEqual(tv([280000,279000,281000],'fromStart',{kind:'price'}),[0,-1000,1000]);
+const ratio={values:[.5,null,1],numerators:[100,50,100],denominators:[200,0,100]};
+assert.deepEqual(M.trendValues(ratio,'cumulative',{kind:'ratio'}),[.5,.75,250/300]);
+assert.deepEqual(M.trendValues(ratio,'rolling',{kind:'ratio'}),[null,null,250/300]);
+assert.deepEqual(M.trendValues({values:[.5,.6,.7],numerators:[100,600,700],denominators:[200,1000,1000]},'rolling',{kind:'ratio'}),[null,null,1400/2200]);
+console.log('PASS: cumulative flows, missing periods, percentage changes, rolling averages, benchmark/index, balances, price changes, weighted ratios');

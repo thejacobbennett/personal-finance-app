@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+*.csv
+*.ofx
+*.xlsx
+*private*backup*.json
+*Private*Seed*.json
+data/
+backups/
+node_modules/
+*Categorized_Transactions*
+*Private_Seed*
+*private-work*/
+*.zip
+*.json
