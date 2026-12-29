@@ -59,3 +59,43 @@ input[type=color]{height:42px;padding:5px;cursor:pointer}.settings-grid .actions
 .extrema-note{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .high-ring,.low-ring{width:10px;height:10px;display:inline-block;border-radius:50%;border:2px solid #c43e3e}
 .low-ring{border-color:#22864e;margin-left:6px}
+
+/* Compact, actionable household outcomes. */
+.health-overview{margin:0 0 15px}
+.health-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.health-card{display:flex;justify-content:space-between;gap:9px;align-items:flex-start;padding:13px 15px;min-width:0}
+.health-main{min-width:0;flex:1}
+.health-label{font-size:12px;color:var(--muted);font-weight:650}
+.health-value{font-size:25px;font-weight:730;letter-spacing:-.7px;line-height:1.2;margin:5px 0;font-variant-numeric:tabular-nums}
+.health-detail{font-size:11px;color:var(--muted);line-height:1.4;overflow-wrap:anywhere}
+.health-side{display:flex;flex-direction:column;align-items:flex-end;gap:7px;flex:0 1 auto;min-width:0}
+.health-status{display:inline-flex;align-items:center;gap:5px;padding:4px 7px;font-size:10px;line-height:1.25;border-radius:6px;font-weight:700;background:#edf0ef;color:#4a5b57}
+.health-dot{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.health-status.good{background:#e5f3e9;color:#236842}
+.health-status.bad{background:#fbe9e6;color:#a23830}
+.health-status.watch{background:#fff2da;color:#85561a}
+.health-link{font-size:11px;padding:4px 0;border:0;background:transparent;color:var(--accent2);white-space:nowrap}
+.health-link:hover{text-decoration:underline;background:transparent}
+.remember-signin{grid-column:1/-1;justify-content:flex-start;gap:8px;font-size:12px;color:var(--ink)}
+.remember-signin input{width:16px;height:16px;flex:none}
+.chart.chart-fit{overflow:visible}
+.chart.chart-fit svg{min-width:0!important;max-width:100%}
+.chart.chart-scroll{overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
+@media(max-width:1050px) and (min-width:721px){.health-card{flex-direction:column}.health-side{flex-direction:row;justify-content:space-between;width:100%;align-items:center}}
+@media(max-width:720px){
+ .health-grid{grid-template-columns:1fr;gap:7px}
+ .health-card{padding:10px 12px;align-items:center}
+ .health-value{font-size:21px;margin:2px 0}
+ .health-detail{font-size:11px}
+ .health-status{font-size:10px;max-width:132px}
+ .health-overview{margin-bottom:12px}
+ .top-controls,.chart-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;align-items:end}
+ .top-controls>*,.chart-controls>label,.chart-controls>label.axis-control,.chart-controls label:has(select[data-chart="growth"]){width:100%;max-width:100%;min-width:0!important}
+ .top-controls>.pill,.top-controls>.primary,.top-controls>.button-link{min-width:0;justify-self:stretch;min-height:38px;text-align:center}
+ .top-controls>.primary:only-child,.top-controls>.focus-chip,.chart-controls>label.fit-full,.top-controls>label.fit-full,.fields>label.fit-full{grid-column:1/-1}
+ .top-controls label select,.chart-controls select,.toolbar select,.fields select,.field-group select{width:100%;min-width:0!important;max-width:100%;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23526663' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;background-size:14px 14px;padding:8px 28px 8px 9px;font-size:14px;min-height:36px}
+ .toolbar label{min-width:0;flex:1 1 135px}
+ .chart.chart-fit{min-height:0}
+ .chart.chart-fit .chart-tick text{font-size:9px}
+ .chart.chart-scroll svg{min-width:var(--chart-min-width,510px)!important}
+}
