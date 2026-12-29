@@ -1,8 +1,8 @@
 # Household Finance
 
-**[Open the live app](https://thejacobbennett.github.io/personal-finance-app/)** · [Explore Willow & Pine Household (fictional demo)](https://thejacobbennett.github.io/personal-finance-app/?demo=1)
+**[Open the live app](https://thejacobbennett.github.io/personal-finance-app/)** · [Explore Morgan Household Finances (fictional demo)](https://thejacobbennett.github.io/personal-finance-app/?demo=1)
 
-A personal finance workspace for understanding spending, comparing income and expenses, setting achievable savings targets and planning for major household goals. The responsive app runs on GitHub Pages; an authenticated Supabase workspace can sync privately across devices. The public repository and demo contain **synthetic data only**.
+A personal finance workspace for understanding spending, comparing income and expenses, setting achievable savings targets and planning for major household goals. The responsive app runs on GitHub Pages; an authenticated Supabase workspace can sync privately across devices. The public repository and demo contain **synthetic household data** and public, dated market snapshots.
 
 ## Overview
 ![Overview showing fictional demo data](docs/screenshots/overview.jpg)
@@ -27,7 +27,8 @@ A personal finance workspace for understanding spending, comparing income and ex
 - Compare prior spending habits with current expenses; preserve protected commitments including new tuition or other recurring obligations.
 - Set category targets directly in the Plan tab; switch between targets, target tracking, spending changes, protected commitments and goals.
 - Select a healthy reference period (first 3, 4, 5, 6 or 9 months, or a custom date range). Recent spending uses completed observed months after the reference period, with the latest incomplete month excluded. Steady, Motivated and Aggressive recover 40%, 85% and 100% of the obligation-adjusted historical gap, respectively, subject to protected floors and custom budget overrides. Spending reductions are separate from net cash margin; they do not guarantee cash savings.
-- Explore growth assumptions, recurring contributions, down-payment requirements, mortgage scenarios and dated market benchmarks. Projections are hypothetical, not quotes or investment recommendations.
+- Savings goals use a target amount, a manually allocated starting balance, a planned monthly contribution and an assumed annual percentage yield (APY). Allocations do not move bank funds; avoid double-counting savings across goals.
+- Explore growth assumptions, recurring contributions, down-payment requirements, mortgage scenarios and dated market benchmarks. The listing search defaults to DeFuniak Springs, FL; legacy workspaces still using the previous exact default migrate on load. Listings are dated snapshots plus saved comparables, not live MLS data; Jackson metro prices remain a separately labeled comparison benchmark. Projections are hypothetical, not quotes or investment recommendations.
 
 ![Savings growth and house-fund scenarios with fictional data](docs/screenshots/growth.jpg)
 
