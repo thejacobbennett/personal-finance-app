@@ -127,11 +127,20 @@ function priorPeriodKeys(asOf,period){return periodKeys(shiftMonth(asOf,-12),per
 function monthlyStats(rows,keys){const g=new Map(keys.map(m=>[m,{m,count:0,spend:0,income:0,regular:0,debt:0}]));for(const t of rows){const a=g.get(t.budget);if(!a)continue;a.count++;a.spend+=spend(t);a.income+=inc(t);a.regular+=regular(t);if(t.category==='Debt payments')a.debt+=spend(t)}return [...g.values()]}
 function periodSummary(rows,keys,coverageRows=rows){const a=monthlyStats(rows,keys),coverage=monthlyStats(coverageRows,keys),covered=coverage.filter(x=>x.count).length;return {spend:sum(a,x=>x.spend),income:sum(a,x=>x.income),regular:sum(a,x=>x.regular),debt:sum(a,x=>x.debt),covered,expected:keys.length,complete:covered===keys.length,monthly:a}}
 function comparisonKeys(m,basis,customStart,customEnd){if(basis==='yearAgo')return [shiftMonth(m,-12)];if(basis==='priorYearAvg')return monthRange((Number(m.slice(0,4))-1)+'-01',(Number(m.slice(0,4))-1)+'-12');if(basis==='custom')return customStart&&customEnd&&customStart<=customEnd?monthRange(customStart,customEnd):[];if(/^trailing(3|6|12)$/.test(basis)){const n=Number(basis.slice(8));return monthRange(shiftMonth(m,-n),shiftMonth(m,-1))}return [shiftMonth(m,-1)]}
+function aggregateMonthly(refs,monthly,kind){
+ if(!refs.length)return null;
+ const obs=refs.map(k=>monthly.get(k));if(obs.some(x=>!x||(kind==='ratio'?!finite(x.numerator)||!finite(x.denominator):!finite(x.value))))return null;
+ if(kind==='ratio'){const n=sum(obs,x=>x.numerator),d=sum(obs,x=>x.denominator);return d>0?n/d:null}
+ return sum(obs,x=>x.value)/obs.length;
+}
 function comparisonValues(keys,monthly,basis,customStart,customEnd,kind='flow'){
- return keys.map(m=>{const refs=comparisonKeys(m,basis,customStart,customEnd);if(!refs.length)return null;const obs=refs.map(k=>monthly.get(k));if(obs.some(x=>!x||(kind==='ratio'? !Number.isFinite(x.numerator)||!Number.isFinite(x.denominator):!Number.isFinite(x.value))))return null;
- if(kind==='ratio'){const n=sum(obs,x=>x.numerator??0),d=sum(obs,x=>x.denominator??0);return d>0?n/d:null}return sum(obs,x=>x.value)/obs.length});
+ return keys.map(m=>aggregateMonthly(comparisonKeys(m,basis,customStart,customEnd),monthly,kind));
+}
+// Look back from each plotted calendar month, not from the first visible month.
+function rollingMonthlyValues(keys,monthly,kind='flow',window=3){
+ return keys.map(m=>aggregateMonthly(monthRange(shiftMonth(m,1-window),m),monthly,kind));
 }
 function compareSeries(values,references,relative=false){return values.map((v,i)=>Number.isFinite(v)&&Number.isFinite(references[i])&&(!relative||references[i]>0)?relative?(v-references[i])/references[i]:v-references[i]:null)}
 
-return {shiftMonth,monthRange,periodKeys,priorPeriodKeys,monthlyStats,periodSummary,comparisonKeys,comparisonValues,compareSeries,householdPlan,trendValues,chartDomain,C,money,exact,month,norm,date,spend,inc,regular,sum,csv,fingerprint,parseImport,merge,metrics,group,payment,growth,monthsTo,forecast};
+return {shiftMonth,monthRange,periodKeys,priorPeriodKeys,monthlyStats,periodSummary,comparisonKeys,comparisonValues,rollingMonthlyValues,compareSeries,householdPlan,trendValues,chartDomain,C,money,exact,month,norm,date,spend,inc,regular,sum,csv,fingerprint,parseImport,merge,metrics,group,payment,growth,monthsTo,forecast};
 })(); if(typeof module!=='undefined')module.exports=Model;
