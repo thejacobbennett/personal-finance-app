@@ -51,3 +51,17 @@ if(!process.env.PRIVATE_LEDGER_PATH){
  click('drill-ledger',null,{drill:JSON.stringify(merchantFilter)});has('Transactions · 6 results');has('Fixture 1');assert.ok(!v().includes('Fixture 2'));
  console.log('PASS: merchant watchlist, protected reviewable scope, merchant search, focused trend and matching transaction drill-through');
 }
+
+if(!process.env.PRIVATE_LEDGER_PATH){
+ // The latest month in the fixture ends on Dec 28. The previous implementation
+ // hid all prior-year values for the default Dec YTD period.
+ click('nav','Spending');change('asOf','2026-12');change('period','YTD');change('merchantSearch','Fixture 1');change('merchantSort','prior');
+ has('2026-12-28');has('2025-12-28');has('LY $1,200');has('View prior-year transactions for Fixture 1');
+ assert.ok(v().includes('&quot;dateCutoff&quot;:&quot;2025-12-28&quot;'));
+ change('period','MTD');has('LY $100');
+ const priorFilter={flow:'spending',merchantKey:'fixture 1',merchantLabel:'Fixture 1',merchantKeys:[M.protectionKey('Food at home','Groceries')],startMonth:'2025-12',endMonth:'2025-12',dateCutoff:'2025-12-28',periodLabel:'Prior year · Dec 2025 through 2025-12-28'};
+ click('chart-drill',null,{drill:JSON.stringify(priorFilter)});assert.ok(elements.dialog.innerHTML.includes('Fixture 1 · Spending · 1 transactions'));assert.ok(elements.dialog.innerHTML.includes('$100.00'));
+ click('drill-ledger',null,{drill:JSON.stringify(priorFilter)});has('Transactions · 1 results');
+ click('nav','Spending');change('period','R12');has('LY $1,200');has('2025-12-28');
+ console.log('PASS: in-progress final-month merchant comparisons for YTD, MTD and rolling 12 months; prior-year drill-through uses matched date cutoff');
+}

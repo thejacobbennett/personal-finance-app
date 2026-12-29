@@ -132,16 +132,23 @@ function merchantReviewableKeys(rows,settings={}){
  return new Set([...observed].filter(([key,auto])=>{const mode=settings[key]?.mode||'auto';return mode!=='protected'&&(mode!=='auto'||!auto)}).map(([key])=>key))
 }
 function merchantAnalysis(rows,{asOf,keys=[],priorKeys=[],earlierKeys=[],recentKeys=[],partialMonth=null,settings={},scope='reviewable',category=null,sub=null}={}){
- const observed=rows.filter(t=>!asOf||t.budget<=asOf),eligible=merchantReviewableKeys(observed,settings),periods=[new Set(keys),new Set(priorKeys),new Set(earlierKeys),new Set(recentKeys)],priorComparable=keys.length>0&&priorKeys.length===keys.length&&[keys,priorKeys].every(k=>periodSummary(observed,k).complete)&&!keys.includes(partialMonth)&&!priorKeys.includes(partialMonth),benchmarkComparable=earlierKeys.length>0&&recentKeys.length>0;
+ const observed=rows.filter(t=>!asOf||t.budget<=asOf),eligible=merchantReviewableKeys(observed,settings),periods=[new Set(keys),new Set(priorKeys),new Set(earlierKeys),new Set(recentKeys)],benchmarkComparable=earlierKeys.length>0&&recentKeys.length>0;
+ // An in-progress final month is a valid comparison, not a missing month.
+ // Keep budget-month allocation, but limit the matching prior year's final month
+ // to the same transaction-date day as the newest recorded transaction.
+ const partial=keys.includes(partialMonth),currentCutoff=partial?rows.map(t=>t.date).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d||'')&&d.startsWith(partialMonth+'-')).sort().at(-1)||null:null;
+ const priorMonth=partial&&keys.at(-1)===partialMonth?shiftMonth(partialMonth,-12):null,priorMonthDays=priorMonth?new Date(Number(priorMonth.slice(0,4)),Number(priorMonth.slice(-2)),0).getDate():0;
+ const priorCutoff=priorMonth&&currentCutoff&&priorKeys.at(-1)===priorMonth?priorMonth+'-'+String(Math.min(Number(currentCutoff.slice(-2)),priorMonthDays)).padStart(2,'0'):null;
+ const priorComparable=keys.length>0&&priorKeys.length===keys.length&&[keys,priorKeys].every(k=>periodSummary(observed,k).complete)&&(!partial||Boolean(priorCutoff))&&!priorKeys.includes(partialMonth);
  const out=new Map(),fresh=()=>({net:0,gross:0,count:0});
  for(const t of observed){
   if(!['Expense','Refund'].includes(t.flow)||category&&t.category!==category||sub&&t.sub!==sub)continue;
   const pkey=protectionKey(t.category,t.sub);if(scope==='reviewable'&&!eligible.has(pkey))continue;
   const {key,name}=merchantIdentity(t);let g=out.get(key);if(!g)out.set(key,g={key,name,periods:periods.map(fresh),allowedKeys:new Set(),categories:new Map()});g.allowedKeys.add(pkey);
-  for(let i=0;i<periods.length;i++){if(!periods[i].has(t.budget))continue;const m=g.periods[i],v=spend(t);m.net+=v;if(t.flow==='Expense'&&v>0){m.gross+=v;m.count++}if(i===0)g.categories.set(t.category,(g.categories.get(t.category)||0)+v)}
+  for(let i=0;i<periods.length;i++){if(!periods[i].has(t.budget)||i===1&&priorCutoff&&t.budget===priorMonth&&t.date>priorCutoff)continue;const m=g.periods[i],v=spend(t);m.net+=v;if(t.flow==='Expense'&&v>0){m.gross+=v;m.count++}if(i===0)g.categories.set(t.category,(g.categories.get(t.category)||0)+v)}
  }
  const merchants=[...out.values()].map(g=>{const [now,prior,earlier,recent]=g.periods,healthy=benchmarkComparable?earlier.net/earlierKeys.length:null,latest=benchmarkComparable?recent.net/recentKeys.length:null;return {key:g.key,name:g.name,allowedKeys:[...g.allowedKeys],categories:[...g.categories].sort((a,b)=>b[1]-a[1]).map(x=>x[0]),total:now.net,purchases:now.count,average:now.count?now.gross/now.count:null,prior:priorComparable?prior.net:null,priorChange:priorComparable?now.net-prior.net:null,healthy,recent:latest,gap:benchmarkComparable?latest-healthy:null,hasPeriod:now.net!==0||now.count>0,healthyPurchases:benchmarkComparable?earlier.count/earlierKeys.length:null,recentPurchases:benchmarkComparable?recent.count/recentKeys.length:null,hasBenchmark:earlier.net!==0||recent.net!==0||earlier.count>0||recent.count>0}}).filter(g=>g.hasPeriod||g.hasBenchmark||g.prior!==null&&g.prior!==0).sort((a,b)=>b.total-a.total||a.name.localeCompare(b.name));
- return {merchants,priorComparable,benchmarkComparable}
+ return {merchants,priorComparable,benchmarkComparable,currentCutoff:priorComparable?currentCutoff:null,priorCutoff:priorComparable?priorCutoff:null,priorKeys}
 }
 
 // Calendar-aware periods across year boundaries; no estimates for absent observations.

@@ -21,7 +21,17 @@ assert.ok(M.merchantAnalysis(rows,{...opts,scope:'all'}).merchants.some(g=>g.nam
 assert.ok(M.merchantAnalysis(rows,{...opts,settings:{[M.protectionKey('Housing & bills','Rent')]:{mode:'review'}}}).merchants.some(g=>g.name==='Landlord'));
 assert.ok(!M.merchantAnalysis(rows,{...opts,settings:{[M.protectionKey('Food at home','Groceries')]:{mode:'protected'}}}).merchants.some(g=>g.key==='whole-foods'));
 assert.ok(M.merchantAnalysis(rows,{...opts,category:'Dining',sub:'Fast food'}).merchants.every(g=>g.key==='chick-fil-a'));
-assert.equal(M.merchantAnalysis(rows,{...opts,partialMonth:'2026-08'}).merchants.find(g=>g.key==='chick-fil-a').priorChange,null);
+const partialRows=[...rows,{...tx('2025-08','Chick-fil-A',-9999),date:'2025-08-21'},{...tx('2025-08','Chick-fil-A',500,'Dining','Fast food','Refund'),date:'2025-08-12'}];
+const partial=M.merchantAnalysis(partialRows,{...opts,partialMonth:'2026-08'}),pc=partial.merchants.find(g=>g.key==='chick-fil-a');
+assert.equal(partial.priorComparable,true);assert.equal(partial.currentCutoff,'2026-08-15');assert.equal(partial.priorCutoff,'2025-08-15');assert.equal(pc.prior,2000);assert.equal(pc.priorChange,5000);
+const mtd=M.merchantAnalysis(partialRows,{...opts,keys:['2026-08'],priorKeys:['2025-08'],partialMonth:'2026-08'});
+assert.equal(mtd.merchants.find(g=>g.key==='chick-fil-a').priorChange,1500);
+const shifted=[...partialRows,{...tx('2025-08','Chick-fil-A',-700),date:'2025-07-29'}];
+assert.equal(M.merchantAnalysis(shifted,{...opts,partialMonth:'2026-08'}).merchants.find(g=>g.key==='chick-fil-a').prior,2700);
+assert.equal(M.merchantAnalysis(rows,{...opts,partialMonth:'2026-07'}).priorComparable,false);
+const leapRows=[{...tx('2024-02','Cafe',-2500),date:'2024-02-28'},{...tx('2023-02','Cafe',-1500),date:'2023-02-28'}];
+const leap=M.merchantAnalysis(leapRows,{keys:['2024-02'],priorKeys:['2023-02'],partialMonth:'2024-02'});
+assert.equal(leap.priorCutoff,'2023-02-28');assert.equal(leap.merchants[0].priorChange,1000);
 assert.equal(M.merchantAnalysis(rows,{...opts,priorKeys:['2024-07','2024-08']}).priorComparable,false);
 assert.equal(M.merchantAnalysis(rows,{...opts,earlierKeys:[]}).merchants.find(g=>g.key==='chick-fil-a').gap,null);
 console.log('PASS: merchant aliases, cross-account totals, net refunds, purchase frequency, healthy benchmark, protected scope, category focus, as-of and missing/partial comparison coverage');
