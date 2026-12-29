@@ -149,3 +149,63 @@ input[type=color]{height:42px;padding:5px;cursor:pointer}.settings-grid .actions
 #merchant-analysis{scroll-margin-top:12px}
 @media(max-width:1050px){.merchant-row{grid-template-columns:minmax(130px,1.3fr) repeat(2,minmax(90px,1fr));gap:10px 15px}.merchant-name{grid-row:span 2}}
 @media(max-width:720px){.merchant-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 9px;padding:13px 0}.merchant-name{grid-row:auto;grid-column:1/-1}.merchant-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.merchant-controls label:last-child{grid-column:1/-1}.merchant-stat>span{font-size:11px}.merchant-stat>b,.merchant-stat>button{font-size:14px}.merchant-watch-row>b{font-size:15px}}
+
+/* Keep intrinsic SVG widths inside their own scrollers, including nested
+   market panels. A long chart must never enlarge the surrounding grid or page. */
+.main,#view,.section,.grid,.grid>*{min-width:0;max-width:100%}
+.chart{min-width:0;max-width:100%;width:100%}
+.chart.chart-scroll{contain:inline-size;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain}
+.table-wrap{min-width:0;max-width:100%;overscroll-behavior-x:contain}
+.market-trends-grid>div,.stat-list,.stat-list .line,.toolbar,.chart-controls,.legend{min-width:0;max-width:100%}
+.stat-list .line>span{min-width:0;overflow-wrap:anywhere}
+.stat-list .line>strong{flex-shrink:0;max-width:48%;text-align:right;overflow-wrap:anywhere}
+.legend-item{min-width:0;max-width:100%}
+.legend-name{min-width:0;overflow-wrap:anywhere}
+.legend-name .swatch{flex-shrink:0}
+.projection-controls{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:4px 0 11px;padding:9px 0;border-top:1px solid var(--line);min-width:0;max-width:100%}
+.projection-heading{font-size:12px;font-weight:650;color:var(--muted)}
+.projection-options{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.projection-toggle{padding:6px 8px;font-size:12px;display:inline-flex;align-items:center;gap:6px;min-width:0;border-color:var(--line);text-align:left}
+.projection-toggle.active{background:var(--soft);border-color:var(--accent);color:var(--accent)}
+.projection-switch{display:inline-flex;align-items:center;width:25px;height:15px;flex:0 0 25px;background:#bccac4;border:1px solid #a9b9b2;border-radius:12px;padding:2px}
+.projection-switch:after{content:"";background:#fff;width:9px;height:9px;border-radius:50%;display:block}
+.projection-toggle.active .projection-switch{background:var(--accent);border-color:var(--accent)}
+.projection-toggle.active .projection-switch:after{transform:translateX(9px)}
+.projection-swatch{width:21px;flex:0 0 21px;border-top:2px dotted #a75237}
+.projection-swatch.plan{border-top:2px dashed #287a61}
+.projection-horizon{min-width:98px;margin-left:auto;font-size:11px}
+.projection-horizon select{font-size:12px;padding:5px 24px 5px 7px;width:auto;max-width:100%}
+.projection-note{width:100%}
+.projection-notes{display:grid;gap:4px;margin-top:8px}
+.projection-difference{background:var(--soft);padding:8px 10px;border-radius:7px;font-size:13px;line-height:1.4}
+.projection-point{cursor:help;outline:none}
+.projection-point:focus circle:first-child,.projection-point:hover circle:first-child{stroke:var(--accent);fill:#287a6110}
+@media(max-width:1180px){.grid.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px){
+ .shell,.main,#view{min-width:0;max-width:100%;width:100%}
+ .grid.equal,.grid.two,.grid.market-grid,.stack-mobile{grid-template-columns:minmax(0,1fr)}
+ .market-trends-grid{gap:16px}
+ .market-trends-grid>div+div{border-top:1px solid var(--line);padding-top:14px}
+ .chart.chart-scroll{min-height:0}
+ .chart.chart-fit{overflow:hidden}
+ .chart svg{overflow:hidden}
+ .stat-list .line{gap:8px}
+ .projection-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px}
+ .projection-heading{grid-column:1/-1}
+ .projection-options{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .projection-toggle{justify-content:flex-start;font-size:11px;gap:5px;min-height:34px;padding:6px}
+ .projection-swatch{width:14px;flex-basis:14px}
+ .projection-horizon{grid-column:1/-1;margin:0;max-width:100%;display:flex;align-items:center;justify-content:space-between}
+ .projection-note{grid-column:1/-1}
+ .projection-difference{font-size:12px}
+}
+
+/* Demo-only viewport preview for responsive QA; never opens a private ledger. */
+.phone-preview{display:grid;justify-items:center;gap:12px;padding:14px;min-height:100vh;background:#e8eeea}
+.phone-preview-header{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;max-width:100%}
+.phone-preview-header h1{font-size:19px;letter-spacing:-.3px}
+.phone-preview-header label{display:flex;align-items:center;gap:6px}
+.phone-preview-header select{width:95px;padding:6px}
+.phone-preview-header a{font-size:13px}
+#preview-frame{display:block;max-width:100%;height:min(844px,calc(100dvh - 85px));border:1px solid #bac7bf;border-radius:12px;background:var(--bg);box-shadow:var(--shadow)}
+.projection-controls.multi .projection-swatch{border-color:var(--muted)}

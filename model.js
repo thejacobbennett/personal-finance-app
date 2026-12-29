@@ -200,8 +200,26 @@ function bucketComparisonValues(buckets,monthly,basis,customStart,customEnd,kind
 function bucketRollingValues(buckets,monthly,kind='flow'){
  return buckets.map(b=>{const v=aggregateMonthly(monthRange(shiftMonth(b.end,1-3*b.unit),b.end),monthly,kind);return finite(v)&&kind!=='ratio'?v*b.unit:v});
 }
+// Fit a linear trend to up to six recent completed calendar months. Missing
+// observations stay missing, X uses calendar distance, and expenses cannot be
+// projected below zero. This is a scenario, not a forecast of bank balances.
+function expenseTrendProjection(monthly,asOf,partialMonth=null,horizon=6){
+ const end=partialMonth===asOf?shiftMonth(asOf,-1):asOf,reference=monthRange(shiftMonth(end,-5),end),observations=reference.map((m,i)=>({m,x:i,y:monthly.get(m)?.value})).filter(o=>o.m!==partialMonth&&finite(o.y));
+ const keys=monthRange(shiftMonth(asOf,1),shiftMonth(asOf,horizon));
+ if(observations.length<3)return {keys,values:keys.map(()=>null),observed:observations.map(o=>o.m)};
+ const meanX=sum(observations,o=>o.x)/observations.length,meanY=sum(observations,o=>o.y)/observations.length,variance=sum(observations,o=>(o.x-meanX)**2),slope=variance?sum(observations,o=>(o.x-meanX)*(o.y-meanY))/variance:0;
+ const offset=partialMonth===asOf?1:0;
+ return {keys,values:keys.map((_,i)=>Math.max(0,Math.round(meanY+slope*(6+offset+i-meanX)))),observed:observations.map(o=>o.m)};
+}
+function expenseProjectionValues(keys,values,buckets,mode='level',actual=[]){
+ const monthly=new Map(keys.map((k,i)=>[k,values[i]])),raw=buckets.map(b=>{const v=b.keys.map(k=>monthly.get(k));return v.every(finite)?sum(v,x=>x):null});
+ // Cumulative forecasts extend the observed running total, never reset at the year boundary.
+ if(mode!=='cumulative')return raw;
+ const base=actual.filter(finite).at(-1);if(!finite(base))return raw.map(()=>null);
+ let running=base;return raw.map(v=>finite(v)?(running+=v):null);
+}
 function seriesExtrema(values){const valid=values.map((v,i)=>({v,i})).filter(x=>finite(x.v));if(valid.length<2)return {high:-1,low:-1};let high=valid[0],low=valid[0];for(const x of valid){if(x.v>high.v)high=x;if(x.v<low.v)low=x}return high.v===low.v?{high:-1,low:-1}:{high:high.i,low:low.i}}
 function compareSeries(values,references,relative=false){return values.map((v,i)=>Number.isFinite(v)&&Number.isFinite(references[i])&&(!relative||references[i]>0)?relative?(v-references[i])/references[i]:v-references[i]:null)}
 
-return {shiftMonth,monthRange,periodKeys,priorPeriodKeys,monthlyStats,periodSummary,comparisonKeys,comparisonValues,rollingMonthlyValues,trendHistoryKeys,cadenceMonths,calendarBuckets,bucketSeries,bucketComparisonValues,bucketRollingValues,seriesExtrema,compareSeries,householdPlan,merchantIdentity,merchantAnalysis,protectionKey,trendValues,chartDomain,C,money,exact,month,norm,date,spend,inc,regular,sum,csv,fingerprint,parseImport,merge,metrics,group,payment,growth,monthsTo,forecast};
+return {expenseTrendProjection,expenseProjectionValues,shiftMonth,monthRange,periodKeys,priorPeriodKeys,monthlyStats,periodSummary,comparisonKeys,comparisonValues,rollingMonthlyValues,trendHistoryKeys,cadenceMonths,calendarBuckets,bucketSeries,bucketComparisonValues,bucketRollingValues,seriesExtrema,compareSeries,householdPlan,merchantIdentity,merchantAnalysis,protectionKey,trendValues,chartDomain,C,money,exact,month,norm,date,spend,inc,regular,sum,csv,fingerprint,parseImport,merge,metrics,group,payment,growth,monthsTo,forecast};
 })(); if(typeof module!=='undefined')module.exports=Model;

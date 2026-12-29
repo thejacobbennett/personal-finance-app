@@ -65,3 +65,21 @@ if(!process.env.PRIVATE_LEDGER_PATH){
  click('nav','Spending');change('period','R12');has('LY $1,200');has('2025-12-28');
  console.log('PASS: in-progress final-month merchant comparisons for YTD, MTD and rolling 12 months; prior-year drill-through uses matched date cutoff');
 }
+
+if(!process.env.PRIVATE_LEDGER_PATH){
+ click('nav','Overview');change('asOf','2026-12');change('period','YTD');change('chart-granularity','monthly',{chart:'cash'});change('chart-history','trailing12',{chart:'cash'});change('chart-view','level',{chart:'cash'});
+ has('aria-label="Historical trend" aria-checked="false"');has('aria-label="Plan &amp; targets" aria-checked="false"');
+ click('projection-toggle','trend',{chart:'cash'});has('data-period-count="18"');has('class="projection-line trend"');has('data-projection-month="2027-01"');assert.ok(!v().includes('data-act="chart-month" data-value="2027-01"'));
+ assert.ok(!v().includes('class="projection-line plan"'));assert.ok(v().includes('data-projection-value="42500"'),'fixed synthetic spending should project $425 monthly');
+ click('projection-toggle','plan',{chart:'cash'});has('class="projection-line plan"');has('difference between plan and trend');change('projection-horizon','3',{chart:'cash'});has('data-period-count="15"');
+ // The visible simulated monthly category target overrides the plan forecast.
+ click('nav','Plan');change('budget','350',{key:'Food at home'});click('nav','Overview');assert.ok(v().includes('data-projection-value="65000"'),'category target plus $300 housing');
+ change('chart-view','cumulative',{chart:'cash'});has('class="projection-line plan"');assert.ok(v().includes('data-projection-value="575000"'),'cumulative extends $5100 actual by $650');
+ change('chart-view','change',{chart:'cash'});has('Expense projections appear in Amount and Cumulative views');assert.ok(!v().includes('class="projection-line plan"'));
+ change('chart-view','level',{chart:'cash'});change('chart-granularity','quarterly',{chart:'cash'});has('data-period-count="5"');assert.ok(v().includes('data-projection-value="195000"'),'quarterly total of planned monthly target');
+ click('legend','Spending',{chart:'cash'});assert.ok(!v().includes('class="projection-line trend"'));click('legend','Spending',{chart:'cash'});
+ click('projection-toggle','trend',{chart:'cash'});click('projection-toggle','plan',{chart:'cash'});assert.ok(!v().includes('class="projection-line plan"'));
+ click('nav','Spending');click('clear-focus');change('focus','Food at home');change('spending-breakdown','category');change('chart-history','trailing12',{chart:'spending'});change('chart-view','level',{chart:'spending'});change('chart-granularity','monthly',{chart:'spending'});click('projection-toggle','plan',{chart:'spending'});assert.ok(v().includes('data-projection-value="35000"'),'category forecast matches its custom plan target');
+ change('spending-breakdown','subcategory');assert.ok(!v().includes('class="projection-line plan"'));has('Plan targets are set at category level');click('projection-toggle','trend',{chart:'spending'});has('class="projection-line trend"');click('projection-toggle','trend',{chart:'merchant'});has('class="projection-line trend"');
+ console.log('PASS: individual forecast switches, horizon, target overrides, quarterly and cumulative values, legend gating and forecast points not drillable');
+}

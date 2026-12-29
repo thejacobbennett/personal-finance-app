@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict'),M=require('./model');
+const table=new Map([['2026-06',{value:1000}],['2026-07',{value:2000}],['2026-08',{value:3000}],['2026-09',{value:4000}],['2026-10',{value:5000}],['2026-11',{value:6000}],['2026-12',{value:50}],['2027-01',{value:999999}]]);
+const trend=M.expenseTrendProjection(table,'2026-12','2026-12',3);
+assert.deepEqual(trend.keys,['2027-01','2027-02','2027-03']);assert.deepEqual(trend.values,[8000,9000,10000]);assert.equal(trend.observed.length,6);
+assert.ok(!trend.observed.includes('2026-12'));assert.ok(!trend.observed.includes('2027-01'));
+const missing=new Map(table);missing.delete('2026-08');assert.deepEqual(M.expenseTrendProjection(missing,'2026-12','2026-12',3).values,[8000,9000,10000]);
+assert.deepEqual(M.expenseTrendProjection(new Map([['2026-11',{value:100}]]),'2026-12','2026-12',3).values,[null,null,null]);
+const falling=new Map([['2026-09',{value:200}],['2026-10',{value:100}],['2026-11',{value:0}]]);
+assert.deepEqual(M.expenseTrendProjection(falling,'2026-12','2026-12',3).values,[0,0,0]);
+const buckets=M.calendarBuckets(trend.keys,'quarterly');assert.deepEqual(M.expenseProjectionValues(trend.keys,trend.values,buckets),[27000]);
+assert.deepEqual(M.expenseProjectionValues(trend.keys,trend.values,buckets,'cumulative',[1000,4000,9000]),[36000]);
+assert.deepEqual(M.expenseProjectionValues(trend.keys,trend.values,buckets,'cumulative',[null]),[null]);
+console.log('PASS: elapsed-calendar trend, incomplete and future data exclusion, missing observations, nonnegative floor, grouped and cumulative forecasts');
