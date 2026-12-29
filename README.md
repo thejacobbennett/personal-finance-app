@@ -4,6 +4,25 @@
 
 A personal finance workspace for understanding spending, comparing income and expenses, setting achievable savings targets and planning for major household goals. The responsive app runs on GitHub Pages; an authenticated Supabase workspace can sync privately across devices. The public repository and demo contain **synthetic household data** and public, dated market snapshots.
 
+## Choose your experience
+
+One shared ledger, one set of category assignments, one set of financial calculations, four ways to work.
+
+| Experience | Designed for | Try the fictional demo |
+| --- | --- | --- |
+| Essential | Mobile-first cash margin, health indicators, savings goals, monthly target tracking, spending mix and concise opportunities | [Essential](https://thejacobbennett.github.io/personal-finance-app/?demo=1&experience=essential) |
+| Analytics | Redesigned dashboard with KPIs, spending composition, trend controls, projections, ratios and actionable detail | [Analytics · light](https://thejacobbennett.github.io/personal-finance-app/?demo=1&experience=analytics) · [Analytics · dark](https://thejacobbennett.github.io/personal-finance-app/?demo=1&experience=analytics&scheme=dark) |
+| Analytics (Legacy) | Original full-featured workspace retained with the same reports and navigation | [Legacy](https://thejacobbennett.github.io/personal-finance-app/?demo=1&experience=legacy) |
+| Data Explorer | Expandable category/subcategory matrix, exact currency values, spending/income/margin/count, prior-year or current-plan comparison, month/quarter/year columns and view CSV export | [Data Explorer](https://thejacobbennett.github.io/personal-finance-app/?demo=1&experience=data) |
+
+Use the **Experience** selector at the top of any page. Existing households default to Legacy until a mode is selected; new workspaces and the fictional demo default to Essential. Use **Settings → Your experience** to set different desktop and phone defaults, choose light/dark/system color mode, and hide or reorder Essential and Analytics dashboard sections. Presentation preferences are browser-local, independent of shared household settings. A household member changing a view does not change any shared transactions, goals or targets.
+
+Data Explorer uses the selected reporting window and budget months, with the same treatment of transfers, refunds, debt and confirmed income as Analytics. Missing month coverage is shown as a dash. Category targets are forward-looking, not historical: the optional comparison multiplies the as-of-year plan by the selected full-month count, and is available for spending windows within that year only. Subcategories have no separate plan targets. Select numeric values to drill to the matching transactions, edit them from the ledger, or export the displayed aggregate rows.
+
+Tooltips open after a short intentional hover on chart points and category amounts. Matrix row labels and expansion controls do not trigger tooltips; plot backgrounds no longer produce hover popups. A short grace period lets the pointer travel to the drill-through action. Tapping a chart marker or amount opens detail directly.
+
+The screenshots below show the preserved Analytics (Legacy) reports.
+
 ## Overview
 ![Overview showing fictional demo data](docs/screenshots/overview.jpg)
 
