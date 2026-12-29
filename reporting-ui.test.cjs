@@ -16,3 +16,10 @@ click('chart-drill',null,{drill:JSON.stringify({month:'2026-01',category:'Food a
 events.pointerover(mouse(point,110,110));events.pointermove(mouse(outside,40,40));assert.equal([...timerQueue.values()].filter(t=>t.ms===900).length,1);const delayed=[...timerQueue.entries()].find(([,t])=>t.ms===900);timerQueue.delete(delayed[0]);delayed[1].fn();assert.equal(tip.hidden,true);
 events.pointerover(mouse(point,110,110));events.pointerover(mouse(band,165,400));assert.ok(tip.innerHTML.includes('January chart band'));events.pointerdown(mouse(outside,20,20));assert.equal(tip.hidden,true);
 console.log('PASS: interactive tooltip protects point-to-button travel, cancels dismissal, drills and closes outside');
+
+click('nav','Overview');change('period','YTD');change('asOf','2026-06');change('chart-history','trailing24',{chart:'cash'});change('chart-granularity','quarterly',{chart:'cash'});has('Quarterly amount: Spending, Actual income, Smoothed income');has('Jan 2026 – Jun 2026');has('Q1 26');has('data-act="chart-period"');assert.ok(v().includes('data-chart="ratio" aria-label="ratio chart grouping"><option value="monthly" selected'));
+click('chart-period','2025-01|2025-03');has('Focused period · Jan 2025 – Mar 2025');click('clear-month');has('Jan 2026 – Jun 2026');change('chart-history','all',{chart:'cash'});change('chart-granularity','yearly',{chart:'cash'});has('Yearly amount: Spending, Actual income, Smoothed income');has('2026*');
+click('nav','Spending');has('View category trend');has('View subcategory trends');click('legend-category-trend','Food at home');has('Focused: Food at home');click('legend-subcategory-trends','Food at home');has('Spending trend · Food at home');has('Groceries');has('Specialty food');
+click('nav','Growth');change('growthCadence','quarterly');has('Q1');has('class="point-high"');has('class="point-low"');
+click('nav','Housing');change('market.historyMonths','all');change('market.historyCadence','quarterly');has('Quarterly average rate');has('Quarterly price');
+console.log('PASS: independent range and grouping, grouped cross-filter, category legend menus, extrema and market/projection cadence');

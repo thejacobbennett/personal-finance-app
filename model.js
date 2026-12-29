@@ -140,7 +140,36 @@ function comparisonValues(keys,monthly,basis,customStart,customEnd,kind='flow'){
 function rollingMonthlyValues(keys,monthly,kind='flow',window=3){
  return keys.map(m=>aggregateMonthly(monthRange(shiftMonth(m,1-window),m),monthly,kind));
 }
+// History is independent of the selected KPI reporting period.
+const cadenceMonths=c=>c==='quarterly'?3:c==='yearly'?12:1;
+function trendHistoryKeys(asOf,history,report,earliest){
+ if(history==='all')return monthRange(earliest&&earliest<=asOf?earliest:asOf,asOf);
+ if(history==='ytd')return periodKeys(asOf,'YTD');
+ if(/^trailing(6|12|24|36|60)$/.test(history||''))return monthRange(shiftMonth(asOf,1-Number(history.slice(8))),asOf);
+ return periodKeys(asOf,report==='MTD'?'R12':report);
+}
+function calendarBuckets(keys,cadence='monthly'){
+ const groups=new Map(),unit=cadenceMonths(cadence);
+ for(const k of keys){const y=k.slice(0,4),month=Number(k.slice(-2)),q=Math.ceil(month/3),id=unit===12?y:unit===3?y+'-Q'+q:k;let g=groups.get(id);if(!g){g={id,keys:[],start:k,end:k,unit};groups.set(id,g)}g.keys.push(k);g.end=k}
+ return [...groups.values()].map(b=>({...b,partial:b.keys.length<b.unit}));
+}
+function bucketSeries(buckets,monthly,kind='flow'){
+ const values=[],numerators=[],denominators=[];
+ for(const b of buckets){const obs=b.keys.map(k=>monthly.get(k));
+  if(!obs.length||obs.some(x=>!x||(kind==='ratio'?!finite(x.numerator)||!finite(x.denominator):!finite(x.value)))){values.push(null);numerators.push(null);denominators.push(null);continue}
+  if(kind==='ratio'){const n=sum(obs,x=>x.numerator),d=sum(obs,x=>x.denominator);numerators.push(n);denominators.push(d);values.push(d>0?n/d:null)}
+  else {values.push(sum(obs,x=>x.value));numerators.push(null);denominators.push(null)}
+ }
+ return {values,numerators,denominators};
+}
+function bucketComparisonValues(buckets,monthly,basis,customStart,customEnd,kind='flow'){
+ return buckets.map(b=>{const refs=basis==='priorMonth'?b.keys.map(k=>shiftMonth(k,-b.unit)):basis==='yearAgo'?b.keys.map(k=>shiftMonth(k,-12)):comparisonKeys(b.start,basis,customStart,customEnd),v=aggregateMonthly(refs,monthly,kind);return finite(v)&&kind!=='ratio'?v*b.keys.length:v});
+}
+function bucketRollingValues(buckets,monthly,kind='flow'){
+ return buckets.map(b=>{const v=aggregateMonthly(monthRange(shiftMonth(b.end,1-3*b.unit),b.end),monthly,kind);return finite(v)&&kind!=='ratio'?v*b.unit:v});
+}
+function seriesExtrema(values){const valid=values.map((v,i)=>({v,i})).filter(x=>finite(x.v));if(valid.length<2)return {high:-1,low:-1};let high=valid[0],low=valid[0];for(const x of valid){if(x.v>high.v)high=x;if(x.v<low.v)low=x}return high.v===low.v?{high:-1,low:-1}:{high:high.i,low:low.i}}
 function compareSeries(values,references,relative=false){return values.map((v,i)=>Number.isFinite(v)&&Number.isFinite(references[i])&&(!relative||references[i]>0)?relative?(v-references[i])/references[i]:v-references[i]:null)}
 
-return {shiftMonth,monthRange,periodKeys,priorPeriodKeys,monthlyStats,periodSummary,comparisonKeys,comparisonValues,rollingMonthlyValues,compareSeries,householdPlan,trendValues,chartDomain,C,money,exact,month,norm,date,spend,inc,regular,sum,csv,fingerprint,parseImport,merge,metrics,group,payment,growth,monthsTo,forecast};
+return {shiftMonth,monthRange,periodKeys,priorPeriodKeys,monthlyStats,periodSummary,comparisonKeys,comparisonValues,rollingMonthlyValues,trendHistoryKeys,cadenceMonths,calendarBuckets,bucketSeries,bucketComparisonValues,bucketRollingValues,seriesExtrema,compareSeries,householdPlan,trendValues,chartDomain,C,money,exact,month,norm,date,spend,inc,regular,sum,csv,fingerprint,parseImport,merge,metrics,group,payment,growth,monthsTo,forecast};
 })(); if(typeof module!=='undefined')module.exports=Model;

@@ -13,3 +13,16 @@ assert.deepEqual(M.rollingMonthlyValues(['2026-01','2026-02'],history,'ratio'),[
 assert.deepEqual(M.rollingMonthlyValues(['2025-11','2025-12','2026-01'],history,'ratio'),[null,null,600/1700]);
 const missing=new Map(history);missing.delete('2025-12');assert.deepEqual(M.rollingMonthlyValues(['2026-01','2026-02'],missing,'ratio'),[null,null]);
 console.log('PASS: rolling monthly weighted ratio crosses year boundary and rejects missing months');
+
+assert.equal(M.trendHistoryKeys('2026-06','trailing24','YTD','2025-01')[0],'2024-07');
+assert.deepEqual(M.trendHistoryKeys('2026-02','all','YTD','2025-11'),['2025-11','2025-12','2026-01','2026-02']);
+const grouped=M.calendarBuckets(M.monthRange('2025-11','2026-02'),'quarterly');
+assert.deepEqual(grouped.map(b=>[b.start,b.end,b.partial]),[['2025-11','2025-12',true],['2026-01','2026-02',true]]);
+assert.deepEqual(M.bucketSeries(grouped,history,'flow').values,[300,700]);
+assert.deepEqual(M.bucketSeries(grouped,history,'ratio').values,[300/700,700/1500]);
+assert.deepEqual(M.bucketComparisonValues(grouped,history,'priorMonth',null,null,'flow'),[null,null]);
+const fullQuarter=M.calendarBuckets(M.monthRange('2026-01','2026-03'),'quarterly');
+assert.equal(M.bucketSeries(fullQuarter,history,'flow').values[0],null);
+assert.deepEqual(M.seriesExtrema([null,10,40,5,40]),{high:2,low:3});
+assert.deepEqual(M.seriesExtrema([7,7]),{high:-1,low:-1});
+console.log('PASS: all/trailing history, calendar grouping, weighted rates, missing coverage and extrema');

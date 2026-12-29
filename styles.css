@@ -51,3 +51,11 @@ input[type=color]{height:42px;padding:5px;cursor:pointer}.settings-grid .actions
 /* The interactive chart bubble accepts mouse, keyboard and scroll input. */
 .chart-tooltip{pointer-events:auto;overscroll-behavior:contain}
 .chart-tooltip button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.chart-controls label{flex:1 1 135px;min-width:120px}
+.chart-controls label.axis-control{flex:0 1 110px}
+.legend-menu{border:0;background:transparent;padding:0 4px;font-size:16px;line-height:1.2;color:var(--muted);border-radius:4px}
+.legend-menu:hover,.legend-menu:focus-visible{background:var(--soft);color:var(--ink)}
+.extrema-note{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.high-ring,.low-ring{width:10px;height:10px;display:inline-block;border-radius:50%;border:2px solid #c43e3e}
+.low-ring{border-color:#22864e;margin-left:6px}
