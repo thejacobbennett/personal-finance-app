@@ -25,6 +25,7 @@ jobs:
           node commitments.test.cjs
           node reporting.test.cjs
           node reporting-ui.test.cjs
+          node cloud.test.cjs
           mkdir -p _site
           cp index.html _site/index.html
           touch _site/.nojekyll

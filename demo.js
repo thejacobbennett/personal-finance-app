@@ -1,0 +1,34 @@
+/* Deliberately fictional data, isolated from both personal browser storage and the cloud. */
+const DemoFinance=(()=>{
+ const rows=[];
+ function tx(m,i,merchant,category,sub,amount,kind='Flexible',flow='Expense',review=false,day=12){
+  const date=m+'-'+String(day).padStart(2,'0');
+  rows.push({id:'demo-'+m+'-'+i,originalId:'demo-'+m+'-'+i,source:i%3===0?'Demo credit card':'Demo checking',date,post:date,budget:m,amount:Math.round(amount*100),raw:merchant,memo:'',merchant,category,sub,kind,flow,review,note:'Fictional demonstration transaction',sourceCat:'',sourceType:'Demo'});
+ }
+ for(const year of [2025,2026])for(let k=1;k<=12;k++){
+  const m=year+'-'+String(k).padStart(2,'0'),n=year===2025?1.08:1,season=1+(Math.sin(k*1.35)*.14)+(k>6?.12:0);
+  tx(m,1,'Example employer','Income','Primary payroll',4650,'Non-spending','Income',false,5);
+  tx(m,2,'Example employer','Income','Primary payroll',4650,'Non-spending','Income',false,21);
+  if(k===7)tx(m,3,'Example employer','Income','Annual bonus',4200,'Non-spending','Income',false,10);
+  tx(m,4,'Maplewood Rentals','Housing & bills','Rent',-1850*n,'Fixed','Expense',false,1);
+  tx(m,5,'Example Electric','Housing & bills','Electricity',-160*season,'Fixed');
+  tx(m,6,'Metro Fiber','Housing & bills','Internet',-75,'Fixed');
+  for(let i=0;i<5;i++)tx(m,10+i,'Fresh Market demo','Food at home','Groceries',-(190+15*i)*season*n,'Flexible essential','Expense',false,3+i*5);
+  for(let i=0;i<6;i++)tx(m,20+i,['Corner Cafe','Green Table','Pine Street Pizza'][i%3],'Dining & drinks',i%2?'Restaurants':'Coffee & snacks',-(42+11*i)*season*n,'Flexible','Expense',false,4+i*3);
+  for(let i=0;i<3;i++)tx(m,30+i,'Example Fuel','Transportation','Fuel',-67*season,'Flexible essential','Expense',false,7+i*8);
+  tx(m,33,'Example Auto','Transportation','Car insurance',-205,'Fixed');
+  tx(m,34,'Learning Academy demo','Kids & education','Tuition',k>6?-720:-430,'Fixed');
+  tx(m,35,'Learning Academy demo','Kids & education','Activities',-110*season,'Periodic');
+  tx(m,36,'Oak & Willow','Shopping','Clothing',-170*season*n);
+  tx(m,37,'Maple Home Supply','Shopping','Household supplies',-195*season*n,'Flexible essential');
+  tx(m,38,'Demo Health Clinic','Health & wellness','Medical',-105*season,'Periodic');
+  tx(m,39,'Community fund','Giving','Charitable giving',-325,'Fixed');
+  tx(m,40,'Demo lender','Debt payments','Student loan payment',-440,'Fixed');
+  tx(m,41,'Demo credit card','Financial costs','Credit card interest',-85*season,'Financial cost');
+  tx(m,42,'Demo Savings','Transfer','Savings transfer',-800,'Non-spending','Transfer');
+  tx(m,43,'Stream demo','Entertainment','Subscriptions',-32,'Flexible');
+  tx(m,44,'Evening at the movies','Entertainment','Recreation',-95*season);
+  if(k%3===0)tx(m,45,'Unrecognized merchant demo','Needs review','Unidentified expense',-64,'Unknown','Expense',true);
+ }
+ return {rows,report:{asOf:'2026-12',period:'YTD',basis:'priorMonth'},savings:{balance:18400,monthly:1800,targetMonthly:2400,apy:3.5},goals:[{id:'demo-goal',name:'Home fund',target:70000,current:18400,monthly:2400,apy:3.5},{id:'demo-goal-2',name:'Vacation fund',target:5000,current:1900,monthly:350,apy:3.5}],imports: [{date:'2026-12-29',format:'Synthetic sample',added:rows.length,skipped:0}]};
+})();

@@ -1,43 +1,56 @@
-# Household Finance — local MVP
-A dependency-free, private-by-device web app. Open index.html (or the standalone Household_Finance_App.html) in a modern browser. Under Imports, restore a private seed backup or load the existing canonical categorized transaction CSV. Never include actual financial data in Git or a static deployment. This app stores imported records in localStorage; it is **not** an authenticated or encrypted shared cloud workspace. Back up data before moving devices, changing browsers, clearing storage, or restoring a backup. The code contains no actual transaction rows.
+# Household Finance
 
-## Development
-Edit the separate model.js, app.js, styles.css and index.template.html files. Run python build.py to generate index.html. Run node tests.cjs. No dependencies or network requests. Serve on localhost (python -m http.server 8000) if desired, keeping private backups outside the served directory.
- 
-## Implemented
-Responsive desktop sidebar and phone bottom navigation; categorized CSV, checking CSV and Chase CSV import preview; conservative dedup, backup/restore and CSV export; year/month filters; income and spending charts/legends; multi-level category explorer with transactions and edit history; review queue; five/six-month comparison; monthly category targets and configurable savings intensity; goals and growth projections; mortgage and property scenarios; manually saved feature-matched comparables; dated cited market and APY snapshots.
+**[Open the live app](https://thejacobbennett.github.io/personal-finance-app/)** · [Explore with fictional demo data](https://thejacobbennett.github.io/personal-finance-app/?demo=1)
 
-## Important limitations
-The source-input adapters are validated against supplied examples and conservative exact fingerprint overlap matching. Fingerprint matches may be genuine repeat purchases; ambiguous duplicate cases require a review workflow before broader use. No live bank sync or live MLS feed is connected. Market snapshots must be refreshed from their source sites; the app links to editable-criteria web searches. Default property criteria, price, down payment and rate scenarios are editable examples, not recommendations. Mortgage costs default to zero until supplied. Forecasts are assumptions, not investment or loan quotes. Browser file persistence varies; use a private backup. Mobile-aware layout is implemented but a secure deploy with app installability and synchronized household accounts is not implemented. No real data or secrets are included in this source archive.
+A personal finance workspace for understanding spending, comparing income and expenses, setting achievable savings targets and planning for major household goals. The responsive app runs on GitHub Pages; an authenticated Supabase workspace can sync privately across devices. The public repository and demo contain **synthetic data only**.
 
-## Next phase: secure shared application
-Use user-approved private Git repository, Supabase Auth with individual household logins and household-scoped RLS, versioned migrations, encrypted server-side secrets, secure import endpoints and authenticated exports. Migrate the local data model and preserve edits. Implement a robust reviewable duplicate candidate flow with account-scoped durable source IDs, raw import provenance, and transactional rollback. Add responsive PWA manifest and controlled service-worker caching of the app shell only; do not cache household data. Verify device-specific layouts, session logout and cross-household isolation. Deploy only after explicit approval.
+## Overview
+- Track net spending, actual and smoothed regular income, cash margin and spending-to-income ratios.
+- Use As of Month with YTD, MTD or rolling 12-month periods and matched historical comparisons.
+- Change the trend view to monthly, cumulative, period change, rolling average or indexed values; select month labels or chart points to drill into detail.
 
-## Bank and market integration
-Use a consent-based read-only provider such as Plaid Link (verify supported institutions, pricing and production approval). Server creates link token, exchanges public token and stores access token securely outside client code; incremental transactions sync with provider IDs, verified webhook handling, pending/posting updates and disconnect/revoke capability. No bank passwords or tokens in app. Confirm provider and user consent before provisioning or connecting.
-- https://plaid.com/docs/transactions/add-to-app/
-- https://plaid.com/docs/link/
-- https://www.freddiemac.com/pmms
-- https://fred.stlouisfed.org/series/MEDLISPRI27140
-- https://www.zillow.com/research/data/
-- https://www.redfin.com/city/9165/MS/Jackson/housing-market
-- https://www.capitalone.com/bank/savings-accounts/online-performance-savings-account/
-For precise bed/bath/acre price research, use licensed listing or real estate data provider, or user-saved source-verified comps. Do not scrape restricted listing data or present generic market medians as filtered home estimates.
+## Spending and transactions
+- Expand category and subcategory hierarchies, toggle chart legends, isolate a category and drill to its transactions.
+- Import checking, credit card or previously categorized CSV files. Review potential duplicates and correct category, subcategory, flow, budget month and merchant.
+- Transfers and card payments are excluded from net spending; debt obligations and credit card interest are separately classified. Review ambiguous cases before relying on totals.
+- Request AI-assisted category/subcategory suggestions for review-flagged expenses. Suggestions are explicitly approved before updating records; the app reuses prior descriptions and human corrections during imports.
 
-## Trend view controls
-Each main trend chart has an independent saved selector. Cash-flow/spending views offer monthly amounts, cumulative year-to-date, absolute and percentage month-over-month change, trailing three-month average, variance against the first five/six calendar months' observed average, and an index rebased to the first positive observation (100). Spending row sparklines follow the selected view and use full-year coverage. Missing covered-period data is not plotted as zero.
+## Savings planning
+- Compare prior spending habits with current expenses; preserve protected commitments including new tuition or other recurring obligations.
+- Set category targets, adjustable spending intensity and specific savings goals.
+- Explore growth assumptions, recurring contributions, down-payment requirements, mortgage scenarios and dated market benchmarks. Projections are hypothetical, not quotes or investment recommendations.
 
-Spending-to-income cumulative and rolling views use weighted ratios (total spending divided by total income across the relevant covered periods), not sums or unweighted averages of percentages. Rate changes are shown in percentage points; snapshots at irregular intervals use previous-reading change, not month-over-month. Price and balance series use change since the starting value, not sums of stock/level observations. Growth projections support yearly or monthly detail, growth above contributions, and period comparisons. Chart selections and projection cadence are saved in local workspace settings. Run node trends.test.cjs to verify transformation semantics.
+## Shared household and private data
+Sign up using an email and password, verify the email, then sign in from **Imports → Private cloud workspace**. The designated owner can invite members using their verified email; share the live app URL with the invitee. Invited members can edit the same household, and the owner can remove access. You can switch between accessible households. Invitations expire after 30 days and are not sent automatically by email.
 
-## Actionable insights and new obligations
-Plan and Overview identify reviewable category increases and link directly to the spending drill. Aggressive uses the actual first five/six months as a benchmark after replacing the earlier protected subcategory costs with forward commitments; Focused stretches toward the editable contribution goal without cutting protected costs. The app displays the original benchmark, adjusted benchmark, contribution funding gap, category targets and current-month progress. Protected commitments defaults to fixed expenses, debt, financial costs, giving, unverified expenses and selected necessary medical/education periodics. These are conservative heuristics, not verified recurring bills. The editable table lets a user reclassify any subcategory and enter its anticipated monthly cost; blank defaults to the recent monthly net amount floored at zero. Refund-only amounts are not treated as ongoing negative bills. Existing custom targets are floored at protected amounts. Review exceptions such as one-time rent/medical outlays, expired bills and cancellable subscriptions. The 2026 comparison excludes incomplete December as of the original data snapshot; review coverage when a full year is available. Focused reductions are illustrative stretch targets, not a claim that every proposed cut is feasible. Run `node commitments.test.cjs` to verify new expense handling.
+Cloud saves use a versioned workspace record and optimistic revision checks so an older browser cannot silently overwrite another device's changes. A conflict requires reviewing or backing up unsaved edits and reloading the server copy. Cloud records and session tokens are kept in memory in the browser, not persisted in localStorage. Signed-out local mode remains available (not encrypted or synchronized); export backups securely.
 
-Legend switches hide/show independently; clicking the adjacent series label isolates a series and cross-filters the spending explorer. Select the label again or clear focus to restore context. Growth supports the desired contribution, actually modeled funded margin, or a manually entered contribution. Home cash allocation and the editable reserve are linked to purchase cash requirements; the reserve is illustrative, not a recommendation. APY and investment scenarios are editable, hypothetical, before tax and not guarantees. The housing page includes actual monthly Freddie Mac mortgage averages (2024–2026), Jackson metro and U.S. median listing price histories (FRED, up to ten years), and a dated, locally filterable public-listings snapshot with source links and manually saved comparables. Not a live, exhaustive listing search; use the full-market link or later license a provider. Median prices are not feature-adjusted appraisals. No automatic bank feed or cross-device sync is connected.
+The application is hosted publicly but private records are not part of the repository or Pages artifact. Supabase Auth and row-level security restrict access to the owner and invited members. The frontend uses only a publishable API key. Private seed records are held in a non-exposed schema and claimed only by the verified designated owner. Never commit actual transactions, financial backups, banking identifiers, private settings, service-role keys, or AI API keys.
 
-## Hosted use and reporting periods
-The GitHub Pages app hosts the application code only. **Never commit any transaction file, personal backup, bank statement, credentials, account identifiers or private scenario settings.** Open the site, visit Imports, and import your own categorized CSV or restore your own JSON backup. Importing a prior year separately preserves customized records and settings; duplicate candidates are reviewed in the preview. Each device/browser has independent local data. The hosted repository is public, and client-side storage is not an authenticated or encrypted cloud database. Export a backup regularly and before moving between origins/devices.
+## AI categorization configuration
+The authenticated `categorize-transactions` Edge Function sends limited, sanitized merchant labels and existing taxonomy labels to OpenAI only after the user explicitly requests suggestions. It receives no amounts, dates, bank account numbers, original descriptions, or notes. The function validates auth, workspace access and a daily request quota. It uses structured outputs and checks the returned category/subcategory against the allowed taxonomy. Review and approve suggestions individually.
 
-As of month controls the calendar cutoff. YTD runs from January through that month; MTD shows the selected budget month (as recorded, not a day-level comparison); rolling 12 includes that month and the previous 11. Overview and spending KPI comparisons use the matching prior-year months or preceding non-overlapping rolling 12-month window. Comparisons are suppressed if required months have no activity; a partial latest month is flagged. Month labels cross-filter the transaction scope but retain the chart's context (MTD shows trailing 12 months). A point or month band opens underlying actual transactions, and a category aggregate tooltip lists the subcategories by descending net expense. Chart absolute/relative change supports prior month, same month last year, prior calendar year average, trailing 3/6/12-month averages, or a custom inclusive month range. Ratio comparisons use aggregate numerator and denominator; a zero or missing percentage baseline is not invented. Plan benchmarks remain as-of-year historical comparisons. Actual transaction and budget dates are retained separately.
+To activate AI, set `OPENAI_API_KEY` in the project's **Edge Function Secrets** dashboard (never in the frontend or Git). The default model is `gpt-6-luna` and can be overridden with `OPENAI_CATEGORIZATION_MODEL`. A separate API account with billing may be required. Without the key the app reports that AI is not configured; normal imports, editing and analytics continue working.
 
-## Build and verify
-`python build.py` produces the single static `index.html`. Run `node tests.cjs`, `node startup.test.cjs`, `node trends.test.cjs`, `node commitments.test.cjs`, `node reporting.test.cjs`, and `node reporting-ui.test.cjs`. The last test uses synthetic data unless PRIVATE_LEDGER_PATH points to a locally kept private categorized CSV. Pages can serve main / root with `.nojekyll`; no user financial information is necessary to deploy.
+## Development and deployment
+The app uses dependency-free vanilla JavaScript, CSS and HTML with a cents-based financial model. The source files are `model.js`, `app.js`, `cloud-client.js`, `demo.js`, `market-data.js`, `styles.css`, and `index.template.html`. Build the standalone page:
+
+```bash
+python build.py
+node tests.cjs
+node startup.test.cjs
+node trends.test.cjs
+node commitments.test.cjs
+node reporting.test.cjs
+node reporting-ui.test.cjs
+node cloud.test.cjs
+```
+
+GitHub Actions builds, tests and deploys the generated `index.html` only. Supabase migration files and the Edge Function source are in `supabase/`; configure Auth email verification and the live app redirect URL in the dashboard. Use a dedicated Supabase project, and replace the publishable project configuration for a separate deployment. The demo query parameter never reads or writes local ledger storage or accesses the database.
+
+## Limitations and roadmap
+- The current sync stores a versioned JSON ledger and plan per household in Postgres. A normalized transaction model, background synchronization, fine-grained member roles and encrypted exports are future improvements.
+- No automatic bank connection is enabled. A consent-based provider such as Plaid would require supported institutions, approval, server-side token handling and a separate secure sync integration.
+- Housing and market snapshots are dated, not a live MLS feed. Home criteria, rates, reserve assumptions, and savings inputs are illustrative and adjustable. Review outliers, incomplete months and potential import duplicates.
+- Auth confirmation email delivery depends on Supabase email configuration. For broader signups, use a production SMTP provider and configure the site's redirect URL. Password recovery and installable PWA support are future improvements.
+
