@@ -41,3 +41,9 @@ input[type=color]{height:42px;padding:5px;cursor:pointer}.settings-grid .actions
 .benchmark-stats b{font-size:16px;color:var(--ink)}
 .ratio-reference{display:flex;gap:4px;flex-direction:column;font-size:11px;margin:6px 0;color:var(--muted)}
 @media(max-width:720px){.top-controls>button,.top-controls>.button-link,.top-controls>.pill{flex:1}.plan-tabs button{flex:1 1 130px}.plan-segments button{flex:1}.chart-controls label{flex:1 1 135px}.benchmark-stats span{flex:1 1 125px}}
+
+.coverage-notice{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.coverage-notice button{flex:0 0 29px;height:29px;display:grid;place-items:center;background:transparent;color:inherit;border:1px solid #e5d6b8;padding:0;border-radius:6px;font-size:20px;line-height:1}
+.coverage-notice button:hover{background:#f4ecd9}
+.chart-controls label.axis-control{min-width:110px;max-width:150px;flex:0 1 120px}
+@media(max-width:720px){.chart-controls label.axis-control{flex:1 1 110px;max-width:none}}

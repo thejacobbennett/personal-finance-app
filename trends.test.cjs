@@ -14,3 +14,12 @@ assert.deepEqual(M.trendValues(ratio,'cumulative',{kind:'ratio'}),[.5,.75,250/30
 assert.deepEqual(M.trendValues(ratio,'rolling',{kind:'ratio'}),[null,null,250/300]);
 assert.deepEqual(M.trendValues({values:[.5,.6,.7],numerators:[100,600,700],denominators:[200,1000,1000]},'rolling',{kind:'ratio'}),[null,null,1400/2200]);
 console.log('PASS: cumulative flows, missing periods, percentage changes, rolling averages, benchmark/index, balances, price changes, weighted ratios');
+
+assert.deepEqual(M.chartDomain([11000,12000],'zero'),[0,12000]);
+const zoom=M.chartDomain([11000,12000],'auto');assert.ok(zoom[0]>0&&zoom[0]<11000&&zoom[1]>12000);
+assert.deepEqual(M.chartDomain([-30,10],'zero'),[-30,10]);
+assert.deepEqual(M.chartDomain([-30,-10],'zero'),[-30,0]);
+const mixed=M.chartDomain([-30,10],'auto');assert.ok(mixed[0]<-30&&mixed[1]>10);
+const constant=M.chartDomain([.055,.055],'auto',{kind:'rate'});assert.ok(constant[0]<.055&&constant[1]>.055);
+for(const scale of ['auto','zero']){const d=M.chartDomain([null,NaN],'auto',{kind:'rate'});assert.ok(d[1]>d[0]);}
+console.log('PASS: zero and auto axis bounds, negative values, constant series and missing observations');

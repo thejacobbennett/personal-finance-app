@@ -9,7 +9,7 @@ A personal finance workspace for understanding spending, comparing income and ex
 
 - Track net spending, actual and smoothed regular income, cash margin and spending-to-income ratios.
 - Use As of Month with YTD, MTD or rolling 12-month periods and matched historical comparisons.
-- Change the trend view to monthly, cumulative, period change, rolling average or indexed values; comparison controls appear only in each chart’s change-vs-comparison views. Each chart keeps its own comparison basis. Select month labels or chart points to drill into detail. Actual income is initially hidden in trend legends; turn it on whenever needed.
+- Change the trend view to monthly, cumulative, period change, rolling average or indexed values; comparison controls appear only in each chart’s change-vs-comparison views. Each chart keeps its own comparison basis. Select month labels or chart points to drill into detail. Actual income is initially hidden in trend legends; turn it on whenever needed. The overview cash-flow chart opens in Monthly amount each session. Independently switch chart Y-axes between a zero baseline (negative values are still shown) and automatic scaling. Dismiss the incomplete-month warning for the current session; a changed warning can appear again.
 - Compare financial ratios with labeled planning references. The app distinguishes take-home debt burden from lender gross-income DTI and identifies the modeled emergency reserve.
 
 ## Spending and transactions

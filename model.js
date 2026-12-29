@@ -43,6 +43,18 @@ function monthsTo(target,start,contrib,apy){if(start>=target)return 0;for(let m=
 function forecast(rows,year,intensity){let yr=rows.filter(t=>t.budget.startsWith(year));let complete=metrics(rows,year).monthly.filter(x=>x.count && !(year==='2026'&&x.m.endsWith('-12'))).map(x=>x.m);let recent=complete.filter(m=>m>=year+'-07');if(!recent.length)recent=complete;let base=yr.filter(t=>recent.includes(t.budget));const divisor=recent.length||1;return group(base).map(g=>{let cut=0;for(const t of g.rows){let v=spend(t),k=norm(t.kind);if(k==='flexible'&&!['Giving','Debt payments','Financial costs'].includes(t.category))cut+=v*intensity;else if(k==='flexible essential')cut+=v*intensity*.35;}let baseline=g.total/divisor;return {name:g.name,baseline,target:Math.max(0,baseline-Math.max(0,cut/divisor)),saving:Math.max(0,cut/divisor)}})}
 // Chart transformations work in the source series' units (cents, ratios, or index).
 const finite=v=>typeof v==='number'&&Number.isFinite(v);
+// Scale against visible transformed values. Zero mode never clips negatives; auto zooms to the observations.
+function chartDomain(values,scale='zero',{kind='flow',mode='level'}={}){
+ const v=values.filter(finite),min=v.length?Math.min(...v):0,max=v.length?Math.max(...v):0,unit=mode==='index'?1:(mode==='relative'||kind==='ratio'||kind==='rate') ? .001 : 100;
+ if(scale!=='auto'){let lo=Math.min(0,min),hi=Math.max(0,max);if(hi===lo)hi=lo+unit;return [lo,hi]}
+ if(!v.length)return [0,unit];
+ const padding=max===min?Math.max(Math.abs(min)*.05,unit):(max-min)*.07;
+ let lo=min-padding,hi=max+padding;
+ if(min>=0)lo=Math.max(0,lo);
+ if(max<=0&&min<0)hi=Math.min(0,hi);
+ if(hi===lo)hi=lo+unit;
+ return [lo,hi];
+}
 function trendValues(s,mode,{kind='flow',benchmark=6,window=3}={}){
  const a=s.values,first=a.findIndex(finite),base=first>=0?a[first]:null,firstPositive=a.findIndex(v=>finite(v)&&v>0),indexBase=firstPositive>=0?a[firstPositive]:null;
  const avg=a.slice(0,benchmark).filter(finite),benchmarkAvg=avg.length?sum(avg,x=>x)/avg.length:null;
@@ -121,5 +133,5 @@ function comparisonValues(keys,monthly,basis,customStart,customEnd,kind='flow'){
 }
 function compareSeries(values,references,relative=false){return values.map((v,i)=>Number.isFinite(v)&&Number.isFinite(references[i])&&(!relative||references[i]>0)?relative?(v-references[i])/references[i]:v-references[i]:null)}
 
-return {shiftMonth,monthRange,periodKeys,priorPeriodKeys,monthlyStats,periodSummary,comparisonKeys,comparisonValues,compareSeries,householdPlan,trendValues,C,money,exact,month,norm,date,spend,inc,regular,sum,csv,fingerprint,parseImport,merge,metrics,group,payment,growth,monthsTo,forecast};
+return {shiftMonth,monthRange,periodKeys,priorPeriodKeys,monthlyStats,periodSummary,comparisonKeys,comparisonValues,compareSeries,householdPlan,trendValues,chartDomain,C,money,exact,month,norm,date,spend,inc,regular,sum,csv,fingerprint,parseImport,merge,metrics,group,payment,growth,monthsTo,forecast};
 })(); if(typeof module!=='undefined')module.exports=Model;
