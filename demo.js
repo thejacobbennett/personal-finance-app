@@ -30,5 +30,5 @@ const DemoFinance=(()=>{
   tx(m,44,'Evening at the movies','Entertainment','Recreation',-95*season);
   if(k%3===0)tx(m,45,'Unrecognized merchant demo','Needs review','Unidentified expense',-64,'Unknown','Expense',true);
  }
- return {rows,report:{asOf:'2026-12',period:'YTD',basis:'priorMonth'},savings:{balance:18400,monthly:1800,targetMonthly:2400,apy:3.5},goals:[{id:'demo-goal',name:'Home fund',target:70000,current:18400,monthly:2400,apy:3.5},{id:'demo-goal-2',name:'Vacation fund',target:5000,current:1900,monthly:350,apy:3.5}],imports: [{date:'2026-12-29',format:'Synthetic sample',added:rows.length,skipped:0}]};
+ return {appearance:{name:'Willow & Pine Household',theme:'ocean',density:'comfortable'},rows,report:{asOf:'2026-12',period:'YTD',basis:'priorMonth'},savings:{balance:18400,monthly:1800,targetMonthly:2400,apy:3.5},goals:[{id:'demo-goal',name:'Home fund',target:70000,current:18400,monthly:2400,apy:3.5},{id:'demo-goal-2',name:'Vacation fund',target:5000,current:1900,monthly:350,apy:3.5}],imports: [{date:'2026-12-29',format:'Synthetic sample',added:rows.length,skipped:0}]};
 })();

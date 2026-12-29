@@ -1,6 +1,6 @@
 # Household Finance
 
-**[Open the live app](https://thejacobbennett.github.io/personal-finance-app/)** · [Explore with fictional demo data](https://thejacobbennett.github.io/personal-finance-app/?demo=1)
+**[Open the live app](https://thejacobbennett.github.io/personal-finance-app/)** · [Explore Willow & Pine Household (fictional demo)](https://thejacobbennett.github.io/personal-finance-app/?demo=1)
 
 A personal finance workspace for understanding spending, comparing income and expenses, setting achievable savings targets and planning for major household goals. The responsive app runs on GitHub Pages; an authenticated Supabase workspace can sync privately across devices. The public repository and demo contain **synthetic data only**.
 
@@ -29,11 +29,14 @@ A personal finance workspace for understanding spending, comparing income and ex
 ![Savings growth and house-fund scenarios with fictional data](docs/screenshots/growth.jpg)
 
 ## Shared household and private data
-Sign up using an email and password, verify the email, then sign in from **Imports → Private cloud workspace**. The designated owner can invite members using their verified email; share the live app URL with the invitee. Invited members can edit the same household, and the owner can remove access. You can switch between accessible households. Invitations expire after 30 days and are not sent automatically by email.
+Select **Sign in / Import**, then choose **Create an account** or **Sign in**. Create an account with your email and password, confirm the password, verify the email using the link in your inbox, then return to the live app and sign in. If the confirmation link opens an unavailable localhost page, the verification may already have succeeded: return to the live app and sign in instead of registering again. The designated owner can invite members using their verified email; share the live app URL with the invitee. Invited members can edit the same household, and the owner can remove access. You can switch between accessible households. Invitations expire after 30 days and are not sent automatically by email.
 
 Cloud saves use a versioned workspace record and optimistic revision checks so an older browser cannot silently overwrite another device's changes. A conflict requires reviewing or backing up unsaved edits and reloading the server copy. Cloud records and session tokens are kept in memory in the browser, not persisted in localStorage. Signed-out local mode remains available (not encrypted or synchronized); export backups securely.
 
 The application is hosted publicly but private records are not part of the repository or Pages artifact. Supabase Auth and row-level security restrict access to the owner and invited members. The frontend uses only a publishable API key. Private seed records are held in a non-exposed schema and claimed only by the verified designated owner. Never commit actual transactions, financial backups, banking identifiers, private settings, service-role keys, or AI API keys.
+
+## Household settings
+Each household can change its private display name, choose a color preset or custom accent, sidebar and light canvas colors, and choose comfortable or compact display density. Settings sync with the household in cloud mode, remain local in signed-out mode, and are session-only in the fictional demo.
 
 ## AI categorization configuration
 The authenticated `categorize-transactions` Edge Function sends limited, sanitized merchant labels and existing taxonomy labels to OpenAI only after the user explicitly requests suggestions. It receives no amounts, dates, bank account numbers, original descriptions, or notes. The function validates auth, workspace access and a daily request quota. It uses structured outputs and checks the returned category/subcategory against the allowed taxonomy. Review and approve suggestions individually.
@@ -52,9 +55,10 @@ node commitments.test.cjs
 node reporting.test.cjs
 node reporting-ui.test.cjs
 node cloud.test.cjs
+node settings.test.cjs
 ```
 
-GitHub Actions builds, tests and deploys the generated `index.html` only. Supabase migration files and the Edge Function source are in `supabase/`; configure Auth email verification and the live app redirect URL in the dashboard. Use a dedicated Supabase project, and replace the publishable project configuration for a separate deployment. The demo query parameter never reads or writes local ledger storage or accesses the database.
+GitHub Actions builds, tests and deploys the generated `index.html` only. Supabase migration files and the Edge Function source are in `supabase/`; configure Auth email verification and the live app redirect URL in the dashboard. In Authentication → URL Configuration, set the Site URL and add the exact production redirect URL: `https://thejacobbennett.github.io/personal-finance-app/`. Use a dedicated Supabase project, and replace the publishable project configuration for a separate deployment. The demo query parameter never reads or writes local ledger storage or accesses the database.
 
 ## Limitations and roadmap
 - The current sync stores a versioned JSON ledger and plan per household in Postgres. A normalized transaction model, background synchronization, fine-grained member roles and encrypted exports are future improvements.
