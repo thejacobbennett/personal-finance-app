@@ -26,3 +26,14 @@ assert.equal(M.bucketSeries(fullQuarter,history,'flow').values[0],null);
 assert.deepEqual(M.seriesExtrema([null,10,40,5,40]),{high:2,low:3});
 assert.deepEqual(M.seriesExtrema([7,7]),{high:-1,low:-1});
 console.log('PASS: all/trailing history, calendar grouping, weighted rates, missing coverage and extrema');
+
+// True trailing twelve calendar months, even before the first displayed group.
+// Uneven income verifies ratio of sums rather than average of monthly ratios.
+const twelveHistory=new Map(M.monthRange('2025-01','2026-02').map((m,i)=>[m,{value:(i+1)*100,numerator:(i+1)*100,denominator:i%2?2000:1000}]));
+assert.deepEqual(M.rollingMonthlyValues(['2025-11','2025-12','2026-01','2026-02'],twelveHistory,'flow',12),[null,650,750,850]);
+assert.deepEqual(M.rollingMonthlyValues(['2026-01','2026-02'],twelveHistory,'ratio',12),[9000/18000,10200/18000]);
+const missing12=new Map(twelveHistory);missing12.delete('2025-08');
+assert.deepEqual(M.rollingMonthlyValues(['2026-01','2026-02'],missing12,'flow',12),[null,null]);
+const quarter12=M.calendarBuckets(M.monthRange('2025-12','2026-02'),'quarterly');
+assert.deepEqual(M.rollingMonthlyValues(quarter12.map(b=>b.end),twelveHistory,'flow',12),[650,850]);
+console.log('PASS: trailing 12 calendar-month averages, weighted ratios, missing data, and grouped period endpoints');

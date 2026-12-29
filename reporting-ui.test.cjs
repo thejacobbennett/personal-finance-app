@@ -83,3 +83,17 @@ if(!process.env.PRIVATE_LEDGER_PATH){
  change('spending-breakdown','subcategory');assert.ok(!v().includes('class="projection-line plan"'));has('Plan targets are set at category level');click('projection-toggle','trend',{chart:'spending'});has('class="projection-line trend"');click('projection-toggle','trend',{chart:'merchant'});has('class="projection-line trend"');
  console.log('PASS: individual forecast switches, horizon, target overrides, quarterly and cumulative values, legend gating and forecast points not drillable');
 }
+
+if(!process.env.PRIVATE_LEDGER_PATH){
+ click('nav','Overview');change('asOf','2026-06');change('period','YTD');change('chart-view','rolling12',{chart:'cash'});change('chart-history','ytd',{chart:'cash'});change('chart-granularity','monthly',{chart:'cash'});
+ has('12-month rolling average: Spending, Actual income, Smoothed income');has('aria-label="Jan Spending $425"');has('Feb 2025 – Jan 2026');has('&quot;startMonth&quot;:&quot;2025-02&quot;');
+ click('chart-drill',null,{drill:JSON.stringify({startMonth:'2025-02',endMonth:'2026-01',flow:'spending'})});assert.ok(elements.dialog.innerHTML.includes('Feb 2025 – Jan 2026 (rolling window) · Spending · 36 transactions'));
+ change('chart-granularity','quarterly',{chart:'cash'});has('aria-label="Q1 26 Spending $425"');has('Apr 2025 – Mar 2026');
+ change('chart-view','rolling12',{chart:'ratio'});change('chart-history','ytd',{chart:'ratio'});change('chart-granularity','monthly',{chart:'ratio'});has('12-month rolling ratio: Actual income, Smoothed income, Break-even');has('aria-label="Jan Smoothed income 42.5%"');
+ click('nav','Spending');change('focus','Food at home');change('spending-breakdown','category');change('chart-view','rolling12',{chart:'spending'});change('chart-history','ytd',{chart:'spending'});change('chart-granularity','monthly',{chart:'spending'});
+ has('12-month rolling average: Food at home');has('aria-label="Jan Food at home $125"');has('$100.00');has('$25.00');
+ change('chart-view','rolling12',{chart:'merchant'});has('12-month rolling average: Fixture 1');
+ click('nav','Housing');change('market.historyMonths','12');change('market.historyCadence','monthly');change('chart-view','rolling12',{chart:'mortgage_rates'});change('chart-view','rolling12',{chart:'fred'});has('12-month rolling average: 30-year fixed monthly avg');has('12-month rolling average: Jackson metro median list price');
+ assert.ok(!v().includes('No comparable observations'),'housing must use earlier market observations outside the displayed history');
+ console.log('PASS: rolling 12 views for cash, ratios, category, merchant and housing with window drill-down and prior-year history');
+}
