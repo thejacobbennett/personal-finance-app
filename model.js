@@ -119,6 +119,29 @@ function householdPlan(rows,year,style='Motivated',benchmark=6,desiredContributi
 
 }
 
+// Apply an income ceiling without silently changing custom targets or cutting protected/essential costs.
+function balancePlan(h,{income=null,savingsGoal=0,fit=true,overrides={}}={}){
+ const known=Number.isFinite(income)&&income>=0,mi=known?Math.round(income):0,goal=Math.max(0,Math.round(savingsGoal)||0),ceiling=known?Math.max(0,mi-goal):null;
+ const essentialCategories=new Set(['Food at home','Health & wellness','Transportation','Housing & bills','Kids & education','Giving','Debt payments','Financial costs','Needs review']);
+ const list=h.list.map(g=>{
+  const custom=Object.prototype.hasOwnProperty.call(overrides,g.name)&&Number.isFinite(overrides[g.name]),chosen=Math.max(Math.ceil(g.fixed),Math.round(custom?overrides[g.name]:g.target));
+  // Only explicitly flexible recent purchases in reviewable categories are candidates for extra cuts.
+  // Assume existing benchmark cuts used this capacity first; never cut essential/mixed/unknown costs further.
+  const flexible=essentialCategories.has(g.name)?0:sum((h.obligations||[]).filter(o=>o.category===g.name&&!o.protected&&o.recentRows.length&&o.recentRows.every(t=>norm(t.kind)==='flexible')),o=>Math.max(0,o.recent));
+  const capacity=custom?0:Math.max(0,Math.floor(Math.min(chosen-Math.ceil(g.fixed),flexible-(g.cut||0))));
+  return {...g,chosen,custom,capacity,additionalCut:0};
+ });
+ const historicalPlan=sum(list,g=>g.chosen),capacity=sum(list,g=>g.capacity),extraCut=fit&&known?Math.min(capacity,Math.max(0,historicalPlan-ceiling)):0;
+ if(extraCut&&capacity){
+  for(const g of list)g.additionalCut=Math.min(g.capacity,Math.floor(extraCut*g.capacity/capacity));
+  let remainder=extraCut-sum(list,g=>g.additionalCut);
+  for(const g of list){const add=Math.min(remainder,g.capacity-g.additionalCut);g.additionalCut+=add;remainder-=add;if(!remainder)break}
+  for(const g of list)g.chosen-=g.additionalCut;
+ }
+ const planned=sum(list,g=>g.chosen),margin=mi-planned;
+ return {list,mi,incomeKnown:known,savingsGoal:goal,ceiling,fit,historicalPlan,extraCut,planned,margin,saving:h.baseline-planned,goalShortfall:known?Math.max(0,goal-margin):null,deficit:known?Math.max(0,-margin):null};
+}
+
 // Use the categorized merchant label, with narrow aliases for common chain variants.
 function merchantIdentity(t){
  const label=String(t.merchant||t.raw||'Unidentified merchant').trim()||'Unidentified merchant',clean=norm(label).replace(/[^\p{L}\p{N}]+/gu,' ').trim(),compact=clean.replace(/\s+/g,'');
@@ -221,5 +244,5 @@ function expenseProjectionValues(keys,values,buckets,mode='level',actual=[]){
 function seriesExtrema(values){const valid=values.map((v,i)=>({v,i})).filter(x=>finite(x.v));if(valid.length<2)return {high:-1,low:-1};let high=valid[0],low=valid[0];for(const x of valid){if(x.v>high.v)high=x;if(x.v<low.v)low=x}return high.v===low.v?{high:-1,low:-1}:{high:high.i,low:low.i}}
 function compareSeries(values,references,relative=false){return values.map((v,i)=>Number.isFinite(v)&&Number.isFinite(references[i])&&(!relative||references[i]>0)?relative?(v-references[i])/references[i]:v-references[i]:null)}
 
-return {expenseTrendProjection,expenseProjectionValues,shiftMonth,monthRange,periodKeys,priorPeriodKeys,monthlyStats,periodSummary,comparisonKeys,comparisonValues,rollingMonthlyValues,trendHistoryKeys,cadenceMonths,calendarBuckets,bucketSeries,bucketComparisonValues,bucketRollingValues,seriesExtrema,compareSeries,householdPlan,merchantIdentity,merchantAnalysis,protectionKey,trendValues,chartDomain,C,money,exact,month,norm,date,spend,inc,regular,sum,csv,fingerprint,parseImport,merge,metrics,group,payment,growth,monthsTo,forecast};
+return {expenseTrendProjection,expenseProjectionValues,shiftMonth,monthRange,periodKeys,priorPeriodKeys,monthlyStats,periodSummary,comparisonKeys,comparisonValues,rollingMonthlyValues,trendHistoryKeys,cadenceMonths,calendarBuckets,bucketSeries,bucketComparisonValues,bucketRollingValues,seriesExtrema,compareSeries,householdPlan,balancePlan,merchantIdentity,merchantAnalysis,protectionKey,trendValues,chartDomain,C,money,exact,month,norm,date,spend,inc,regular,sum,csv,fingerprint,parseImport,merge,metrics,group,payment,growth,monthsTo,forecast};
 })(); if(typeof module!=='undefined')module.exports=Model;

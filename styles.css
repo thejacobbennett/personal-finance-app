@@ -419,3 +419,16 @@ input[type=color]{height:42px;padding:5px;cursor:pointer}.settings-grid .actions
 .simple-target>span>small{color:var(--muted);font-size:11px}
 .simple-target>b{font-size:13px;white-space:nowrap}
 :root[data-scheme="dark"] .table .matrix-label{background:var(--panel)}
+
+/* Shared plan totals and affordability guardrail, across all experiences. */
+.plan-finance-totals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:15px 0}
+.plan-finance-totals>div{min-width:0;border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--bg);display:flex;flex-direction:column;gap:5px}
+.plan-finance-totals span{color:var(--muted);font-size:12px;font-weight:600}
+.plan-finance-totals strong{font-size:clamp(16px,2vw,23px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.plan-fit{display:flex;align-items:center;gap:8px;font-weight:600;margin-top:10px;line-height:1.4}
+.plan-fit input{width:18px;height:18px;flex:none;accent-color:var(--accent)}
+.plan-status{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:12px;background:var(--bg);border-left:4px solid var(--muted)}
+.plan-status p{margin:5px 0 0;font-size:12px;color:var(--muted);line-height:1.45}
+.plan-status.good{border-left-color:var(--accent)}.plan-status.bad{border-left-color:var(--danger)}.plan-status.watch{border-left-color:var(--warn)}
+.plan-summary-wrap{margin:8px 0 12px}.plan-summary-table{min-width:0;width:100%;font-variant-numeric:tabular-nums}.plan-summary-table th,.plan-summary-table td{padding:8px 6px}
+@media(max-width:720px){.plan-finance-totals{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.plan-finance-totals>div{padding:9px}.plan-summary-table th,.plan-summary-table td{font-size:11px;padding:7px 4px;white-space:normal}.plan-status{padding:10px}}

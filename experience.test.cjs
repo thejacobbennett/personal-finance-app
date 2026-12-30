@@ -9,7 +9,7 @@ function boot({store=new Map([[LK,ledger]]),width=1200,demo=false}={}){
  const elements={},events={},styles={},reads=[],writes=[],downloads=[];let blob;
  const document={title:'',documentElement:{dataset:{},style:{setProperty:(k,v)=>styles[k]=v}},getElementById(id){return elements[id]??={innerHTML:'',textContent:'',style:{setProperty(){}},classList:{add(){},remove(){}},close(){this.open=false},showModal(){this.open=true}}},addEventListener(k,fn){events[k]=fn},querySelectorAll(){return []},createElement(tag){return tag==='canvas'?{getContext(){return null}}:{click(){downloads.push({name:this.download,body:blob.parts.join('')})}}}};
  const ctx=vm.createContext({console,document,location:{search:demo?'?demo=1':'',hash:'',pathname:'/'},URLSearchParams,URL:{createObjectURL:b=>(blob=b,'blob:fixture'),revokeObjectURL(){}},Blob:class{constructor(parts){this.parts=parts}},localStorage:{getItem(k){reads.push(k);return store.get(k)||null},setItem(k,v){writes.push(k);store.set(k,v)}},window:{scrollTo(){},matchMedia(){return {matches:false,addEventListener(){}}}},innerWidth:width,innerHeight:800,Intl,Date,Math,Map,Set,crypto:{},setTimeout:()=>0,clearTimeout(){}});
- for(const s of scripts)vm.runInContext(s,ctx);
+ for(const s of scripts)vm.runInContext(s.replace("function planMoney(","globalThis.__testPlan=plans; globalThis.__testMatrix=matrixContext; function planMoney("),ctx);
  const click=(act,value='',extra={})=>events.click({target:{closest:()=>({dataset:{act,value,...extra}})}}),change=(field,value,extra={})=>events.change({target:{dataset:{field,...extra},type:'select-one',value,min:'',max:''}}),v=()=>elements.view.innerHTML,has=x=>assert.ok(v().includes(x),'missing '+x);
  return {document,ctx,store,reads,writes,elements,styles,events,click,change,v,has,downloads,mode:()=>document.documentElement.dataset.experience,scheme:()=>document.documentElement.dataset.scheme};
 }
@@ -29,3 +29,18 @@ const desktop=boot({store:a.store,width:1200});assert.equal(desktop.mode(),'anal
 const newUser=boot({store:new Map()});assert.equal(newUser.mode(),'essential');newUser.has('No transactions');
 const demo=boot({demo:true});assert.equal(demo.mode(),'essential');demo.change('experience-mode','data');demo.click('display-theme-toggle');assert.equal(demo.reads.length,0);assert.equal(demo.writes.length,0);assert.equal(demo.store.get(LK),ledger);
 console.log('PASS: four modes, existing/new defaults, device-specific persistence, dark contrast variables, dashboard configuration, aggregated matrix and CSV, transaction drill-through, and demo isolation');
+
+const planUI=boot();planUI.click('nav','Plan');planUI.has('Expected monthly take-home income');planUI.has('Desired monthly cash margin');planUI.has('Expected income');planUI.has('Cash left to save');planUI.has('Spending ceiling');
+const plan=()=>planUI.ctx.__testPlan();
+assert.equal(plan().mi,200000);assert.equal(plan().incomeKeys.length,2,'exclude latest partial month');
+planUI.change('plan-income','3500');planUI.change('plan-margin','2000');
+assert.equal(plan().mi,350000);assert.equal(plan().savingsGoal,200000);assert.equal(plan().ceiling,150000);assert.equal(plan().margin,241000);
+planUI.has('Your plan leaves room to save');planUI.click('plan-view','tracking');planUI.has('Actual − target');planUI.has('Cash margin');planUI.has('incomplete month');
+planUI.change('plan-income','500');planUI.has('Planned spending exceeds income');assert.equal(plan().list.find(g=>g.name==='Housing & bills').chosen,100000);
+planUI.events.change({target:{dataset:{field:'plan-fit'},type:'checkbox',checked:false}});assert.equal(plan().fit,false);planUI.change('plan-income','');assert.equal(plan().mi,200000);
+planUI.change('experience-mode','essential');planUI.has('Income & spending plan');planUI.has('Cash margin');planUI.has('Monthly targets');
+planUI.change('experience-mode','data');planUI.click('nav','Overview');planUI.change('matrixMetric','income');planUI.change('matrixCompare','plan');planUI.has('Plan target');planUI.has('$6,000.00');
+planUI.change('matrixMetric','margin');planUI.has('Actual − target');assert.equal(planUI.ctx.__testMatrix().total.reference,plan().margin*3);
+const saved=JSON.parse(planUI.store.get(LK));assert.equal(saved.planFinances['2026'].goal,200000);assert.equal(saved.planFinances['2026'].fit,false);assert.equal(saved.rows.length,rows.length);
+const blank=boot({store:new Map()});blank.click('nav','Plan');blank.has('Add an income target');blank.change('plan-income','3000');blank.has('Import expenses to build a plan');
+console.log('PASS: editable income, planned savings margin, actual-to-target income and expenses, missing income and deficit warnings, cloud-compatible settings, and all four experiences');

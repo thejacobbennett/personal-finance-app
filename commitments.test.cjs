@@ -10,3 +10,35 @@ for(const [style,expected] of [['Steady',320],['Motivated',680],['Aggressive',80
 const incomplete=M.householdPlan(rows,'2026','Aggressive',6,0,{}, {asOf:'2026-06'});assert.equal(incomplete.comparable,false);assert.equal(incomplete.historicalGap,0);
 const chosen=M.householdPlan(rows,'2026','Motivated',6,0,{}, {asOf:'2026-11',referenceStart:'2026-02',referenceEnd:'2026-05',excludeMonth:'2026-11'});assert.equal(chosen.earlierMonths,4);assert.deepEqual(chosen.recentKeys,['2026-06','2026-07','2026-08','2026-09','2026-10']);assert.ok(chosen.comparable);
 console.log('PASS: scenario gradient, custom benchmark, incomplete month exclusion and insufficient history');
+
+// Income-aware plan: preserve the historical scenario, then fit only explicit flexible costs.
+const fitFixture={
+ baseline:650000,
+ list:[
+  {name:'Housing & bills',fixed:300000,target:300000,cut:0},
+  {name:'Food at home',fixed:0,target:120000,cut:0},
+  {name:'Dining & drinks',fixed:0,target:100000,cut:20000},
+  {name:'Shopping',fixed:0,target:80000,cut:0},
+  {name:'Kids & education',fixed:50000,target:50000,cut:0}
+ ],
+ obligations:[
+  {category:'Food at home',protected:false,recent:120000,recentRows:[{kind:'Flexible essential'}]},
+  {category:'Dining & drinks',protected:false,recent:120000,recentRows:[{kind:'Flexible'}]},
+  {category:'Shopping',protected:false,recent:80000,recentRows:[{kind:'Flexible'}]}
+ ]
+};
+const fit=M.balancePlan(fitFixture,{income:700000,savingsGoal:200000,overrides:{Shopping:80000}});
+assert.equal(fit.ceiling,500000);assert.equal(fit.extraCut,100000);assert.equal(fit.planned,550000);assert.equal(fit.margin,150000);assert.equal(fit.goalShortfall,50000);
+assert.equal(fit.list.find(g=>g.name==='Housing & bills').chosen,300000);
+assert.equal(fit.list.find(g=>g.name==='Kids & education').chosen,50000);
+assert.equal(fit.list.find(g=>g.name==='Food at home').chosen,120000);
+assert.equal(fit.list.find(g=>g.name==='Shopping').chosen,80000);
+const affordable=M.balancePlan(fitFixture,{income:700000,savingsGoal:200000});
+assert.equal(affordable.planned,500000);assert.equal(affordable.margin,200000);assert.equal(affordable.goalShortfall,0);
+assert.equal(M.sum(affordable.list,g=>g.additionalCut),150000);
+assert.equal(M.balancePlan(fitFixture,{income:400000,savingsGoal:100000}).deficit,70000);
+assert.equal(M.balancePlan(fitFixture,{income:null,savingsGoal:200000}).incomeKnown,false);
+assert.equal(M.balancePlan(fitFixture,{income:null}).extraCut,0);
+assert.equal(M.balancePlan(fitFixture,{income:700000,savingsGoal:200000,fit:false}).planned,650000);
+assert.equal(M.balancePlan(fitFixture,{income:700000,savingsGoal:200000,overrides:{'Housing & bills':100}}).list.find(g=>g.name==='Housing & bills').chosen,300000);
+console.log('PASS: income ceiling, extra cuts, protected and essential floors, explicit custom targets, infeasible plans, and missing income');
