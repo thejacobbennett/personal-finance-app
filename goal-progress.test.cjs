@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict'),M=require('./model.js');
+const today='2026-12-29',legacy={id:'a',name:'House fund',current:21000,target:60000,monthly:2000,apy:0};
+let p=M.goalProgress(legacy,today);assert.equal(p.history.length,0);assert.equal(p.actualDelta,null);assert.equal(p.remaining,39000);assert.equal(p.next,.5);assert.equal(p.nextAmount,9000);assert.equal(p.projected,'2028-08-29');
+let g=M.recordGoalBalance(legacy,'2026-10-31',18000,today);
+g=M.recordGoalBalance(g,'2026-11-30',19000,today);
+g=M.recordGoalBalance(g,today,21000,today);
+p=M.goalProgress(g,today);assert.equal(p.actualDelta,2000);assert.equal(p.trackedDelta,3000);assert.equal(p.monthlyPace,1547.67);assert.equal(p.last.date,today);assert.equal(p.history.length,3);
+g=M.recordGoalBalance(g,today,20500,today);p=M.goalProgress(g,today);assert.equal(p.actualDelta,1500);assert.equal(p.history.length,3);
+g=M.recordGoalBalance(g,'2027-01-01',10000,'2027-01-01');assert.equal(M.goalProgress(g,'2027-01-01').actualDelta,-10500);
+assert.throws(()=>M.recordGoalBalance(g,'2026-12-31',20000,'2027-01-01'),/earlier/);assert.throws(()=>M.recordGoalBalance(g,'2027-01-02',20000,'2027-01-01'),/future/);assert.throws(()=>M.recordGoalBalance(g,'2027-02-30',20000,'2027-03-02'),/valid/);
+assert.throws(()=>M.recordGoalBalance(legacy,today,-1,today));assert.equal(M.goalProgress({...legacy,current:65000},today).status,'Goal reached');
+assert.equal(M.goalProgress({...legacy,targetDate:'2027-01-01'},today).status,'Projected behind');assert.equal(M.goalProgress({...legacy,targetDate:'2029-01-01'},today).status,'On pace if plan holds');
+assert.equal(M.goalProgress({...legacy,targetDate:'2026-12-01'},today).status,'Past target date');assert.equal(M.goalProgress({...legacy,monthly:0},today).projected,null);
+assert.deepEqual(M.goalHistory({history:[{date:'2026-12-29',balance:1},{date:'2026-12-29',balance:2},{date:'bad',balance:8}]}),[{date:today,balance:2}]);
+console.log('PASS: legacy goals without invented history, real check-ins, milestone math, net monthly pace, same-day updates, withdrawals, deadline forecast and invalid dates');

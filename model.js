@@ -40,6 +40,34 @@ function group(rows){let groups={};for(const t of rows){if(!['Expense','Refund']
 function payment(price,down,rate,years){let p=price*(1-down/100),r=rate/1200,n=years*12;if(!n||p<0||r<0)return 0;return r?p*r/(1-Math.pow(1+r,-n)):p/n}
 function growth(start,monthly,apy,months){let r=Math.pow(1+apy/100,1/12)-1;return r?start*Math.pow(1+r,months)+monthly*(Math.pow(1+r,months)-1)/r:start+monthly*months}
 function monthsTo(target,start,contrib,apy){if(start>=target)return 0;for(let m=1;m<=600;m++)if(growth(start,contrib,apy,m)>=target)return m;return null}
+// Check-ins are manually confirmed allocated balances, not ledger cash flow.
+function goalHistory(goal){
+ const dates=new Map();
+ for(const h of Array.isArray(goal?.history)?goal.history:[]){
+  const balance=Number(h?.balance);
+  if(validDate(h?.date)&&Number.isFinite(balance)&&balance>=0&&Number.isSafeInteger(Math.round(balance*100)))dates.set(h.date,{date:h.date,balance:Math.round(balance*100)/100});
+ }
+ return [...dates.values()].sort((a,b)=>a.date.localeCompare(b.date));
+}
+function recordGoalBalance(goal,date,balance,today){
+ if(!validDate(date)||date>today||!Number.isFinite(balance)||balance<0||!Number.isSafeInteger(Math.round(balance*100)))throw Error('Enter a valid balance and check-in date (not in the future).');
+ const history=goalHistory(goal);
+ if(history.length&&date<history.at(-1).date)throw Error('Check-in date cannot be earlier than the latest check-in.');
+ const next=goalHistory({history:[...history,{date,balance}]});
+ return {...goal,current:next.at(-1).balance,history:next};
+}
+function goalProgress(goal,today){
+ const history=goalHistory(goal).filter(h=>h.date<=today),last=history.at(-1),first=history[0],prev=history.at(-2),current=Math.max(0,Number(goal.current)||0),target=Math.max(0,Number(goal.target)||0),monthly=Math.max(0,Number(goal.monthly)||0),apy=Math.max(0,Number(goal.apy)||0);
+ const fraction=target?current/target:0,remaining=Math.max(0,target-current),milestones=[.25,.5,.75,1],next=milestones.find(p=>fraction<p),nextAmount=next?Math.max(0,Math.round((target*next-current)*100)/100):0;
+ const actualDelta=prev?Math.round((last.balance-prev.balance)*100)/100:null,trackedDelta=history.length>1?Math.round((last.balance-first.balance)*100)/100:null;
+ const span=first&&last?(Date.parse(last.date+'T00:00:00Z')-Date.parse(first.date+'T00:00:00Z'))/86400000:0,monthlyPace=span>=30&&trackedDelta!==null?Math.round(trackedDelta*30.4375/span*100)/100:null;
+ const months=target?monthsTo(target,current,monthly,apy):null,anchor=last?.date||today;
+ const addMonths=(d,n)=>{const m=shiftMonth(d.slice(0,7),n);const [y,mo]=m.split('-').map(Number);return m+'-'+String(Math.min(+d.slice(-2),new Date(Date.UTC(y,mo,0)).getUTCDate())).padStart(2,'0')};
+ const projected=months===null?null:months===0?anchor:addMonths(anchor,months),deadline=validDate(goal.targetDate)?goal.targetDate:null;
+ const daysSince=last?Math.floor((Date.parse(today+'T00:00:00Z')-Date.parse(last.date+'T00:00:00Z'))/86400000):null;
+ const status=!target?'Set target':fraction>=1?'Goal reached':!deadline?'In progress':deadline<today?'Past target date':projected===null?'Needs a plan':projected<=deadline?'On pace if plan holds':'Projected behind';
+ return {history,last,first,prev,current,target,monthly,apy,fraction,remaining,next,nextAmount,actualDelta,trackedDelta,monthlyPace,months,projected,deadline,daysSince,status};
+}
 function forecast(rows,year,intensity){let yr=rows.filter(t=>t.budget.startsWith(year));let complete=metrics(rows,year).monthly.filter(x=>x.count && !(year==='2026'&&x.m.endsWith('-12'))).map(x=>x.m);let recent=complete.filter(m=>m>=year+'-07');if(!recent.length)recent=complete;let base=yr.filter(t=>recent.includes(t.budget));const divisor=recent.length||1;return group(base).map(g=>{let cut=0;for(const t of g.rows){let v=spend(t),k=norm(t.kind);if(k==='flexible'&&!['Giving','Debt payments','Financial costs'].includes(t.category))cut+=v*intensity;else if(k==='flexible essential')cut+=v*intensity*.35;}let baseline=g.total/divisor;return {name:g.name,baseline,target:Math.max(0,baseline-Math.max(0,cut/divisor)),saving:Math.max(0,cut/divisor)}})}
 // Chart transformations work in the source series' units (cents, ratios, or index).
 const finite=v=>typeof v==='number'&&Number.isFinite(v);
@@ -264,5 +292,5 @@ function expenseProjectionValues(keys,values,buckets,mode='level',actual=[]){
 function seriesExtrema(values){const valid=values.map((v,i)=>({v,i})).filter(x=>finite(x.v));if(valid.length<2)return {high:-1,low:-1};let high=valid[0],low=valid[0];for(const x of valid){if(x.v>high.v)high=x;if(x.v<low.v)low=x}return high.v===low.v?{high:-1,low:-1}:{high:high.i,low:low.i}}
 function compareSeries(values,references,relative=false){return values.map((v,i)=>Number.isFinite(v)&&Number.isFinite(references[i])&&(!relative||references[i]>0)?relative?(v-references[i])/references[i]:v-references[i]:null)}
 
-return {expenseTrendProjection,expenseProjectionValues,shiftMonth,monthRange,periodKeys,priorPeriodKeys,monthlyStats,periodSummary,comparisonKeys,comparisonValues,rollingMonthlyValues,trendHistoryKeys,cadenceMonths,calendarBuckets,bucketSeries,bucketComparisonValues,bucketRollingValues,seriesExtrema,compareSeries,householdPlan,balancePlan,merchantIdentity,merchantAnalysis,recurringDiscretionaryMerchants,protectionKey,trendValues,chartDomain,C,money,exact,month,norm,date,spend,inc,regular,sum,csv,fingerprint,parseImport,merge,metrics,group,payment,growth,monthsTo,forecast};
+return {expenseTrendProjection,expenseProjectionValues,shiftMonth,monthRange,periodKeys,priorPeriodKeys,monthlyStats,periodSummary,comparisonKeys,comparisonValues,rollingMonthlyValues,trendHistoryKeys,cadenceMonths,calendarBuckets,bucketSeries,bucketComparisonValues,bucketRollingValues,seriesExtrema,compareSeries,householdPlan,balancePlan,merchantIdentity,merchantAnalysis,recurringDiscretionaryMerchants,protectionKey,trendValues,chartDomain,C,money,exact,month,norm,date,goalHistory,recordGoalBalance,goalProgress,spend,inc,regular,sum,csv,fingerprint,parseImport,merge,metrics,group,payment,growth,monthsTo,forecast};
 })(); if(typeof module!=='undefined')module.exports=Model;

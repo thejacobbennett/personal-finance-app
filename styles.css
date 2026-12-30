@@ -485,3 +485,34 @@ input[type=color]{height:42px;padding:5px;cursor:pointer}.settings-grid .actions
  .drivers-tabs button{flex:1;min-width:0;padding:8px 6px;font-size:11px;white-space:nowrap}
  .driver-section[data-active="false"]{display:none}
 }
+
+/* Goal tracking: confirmed balances and visible milestones, with compact cards. */
+.goal-progress-card{padding:16px 0;border-top:1px solid var(--line);min-width:0}
+.goal-progress-card:first-child{border-top:0;padding-top:5px}
+.goal-progress-card .goal-top{align-items:flex-start;gap:8px}
+.goal-progress-card .goal-top strong{font-size:16px;overflow-wrap:anywhere}
+.goal-percent{font-size:23px;font-weight:750;white-space:nowrap;letter-spacing:-.035em}
+.goal-meter{position:relative;overflow:hidden;height:12px;border-radius:10px;background:var(--line);margin:12px 0 4px}
+.goal-meter>span{position:absolute;left:0;top:0;bottom:0;background:var(--accent);border-radius:10px}
+.goal-meter>i{position:absolute;top:0;bottom:0;width:2px;background:var(--panel);opacity:.85}
+.goal-milestones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));font-size:10px;text-align:right;color:var(--muted);font-weight:600}
+.goal-milestones .achieved{color:var(--accent)}
+.goal-next{font-size:13px;font-weight:650;margin:12px 0 3px;color:var(--ink)}
+.goal-change{font-size:13px;font-weight:650;margin:3px 0 9px}
+.goal-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.goal-intro{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.goal-intro>p{margin:0;max-width:58ch}.goal-intro>button{flex-shrink:0}
+.goal-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.goal-stat-grid>div{background:var(--soft);border-radius:8px;padding:9px 10px;min-width:0}
+.goal-stat-grid span{display:block;color:var(--muted);font-size:11px;line-height:1.25;margin-bottom:5px}
+.goal-stat-grid b{font-size:14px;overflow-wrap:anywhere}
+.goal-forecast{border-left:3px solid var(--accent);padding:6px 10px;margin-top:10px}
+.goal-forecast p{margin:3px 0}
+.goal-history{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.goal-history summary{cursor:pointer;font-size:13px;font-weight:650;color:var(--accent)}
+.goal-history-bars{display:grid;gap:8px;margin:12px 0}
+.goal-history-bars>div{display:grid;grid-template-columns:minmax(78px,1fr) minmax(0,2fr) minmax(65px,auto);gap:8px;align-items:center;font-size:11px}
+.goal-history-bars b{text-align:right;white-space:nowrap}
+.goal-history-track{height:8px;background:var(--line);border-radius:6px;overflow:hidden}
+.goal-history-track i{display:block;height:100%;background:var(--accent);border-radius:6px}
+@media(max-width:720px){.goal-intro{align-items:flex-start;flex-direction:column;gap:8px}.goal-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.goal-progress-card{padding:12px 0}.goal-percent{font-size:21px}.goal-actions .primary{flex:1}.goal-history .table th,.goal-history .table td{padding:7px 4px;font-size:11px}}
