@@ -38,6 +38,10 @@ The fictional Morgan household is shown in all screenshots. Light and dark modes
 
 ![Desktop Analytics dark mode dashboard, fictional household](docs/screenshots/analytics-dark.jpg)
 
+**Analytics · mobile dark mode**
+
+<img src="docs/screenshots/mobile-analytics-dark.jpg" alt="Mobile Analytics showing the cash flow equation, period comparisons and health cards with fictional data" width="290">
+
 ### Plan within your income
 
 The Plan page in every experience includes expected monthly take-home income, desired monthly cash margin, spending ceiling, suggested expenses and projected cash left after expenses. The default income estimate averages regular recorded income over completed observed months in the as-of year (excluding bonus and extra-payroll categories); override it if your pay changes. The cash margin aim defaults to the Growth savings target and can be overridden independently for that year. The default income-fit option adds budget cuts only within explicitly flexible, non-essential and non-customized category capacity. It preserves protected commitments, raises an affordability or savings-goal shortfall warning if the ceiling cannot be met, and can be switched off to compare against the historical-restore scenario alone. Changing plan assumptions updates the modeled targets, forecasts and target tracking; it does not change historical transactions.
