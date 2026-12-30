@@ -205,6 +205,21 @@ console.log('PASS: compact mobile cash summary, original comparison values, peri
 const householdUI=boot({width:390});
 householdUI.change('experience-mode','household');
 assert.equal(householdUI.mode(),'household');
+const householdOrder=instance=>[...instance.v().matchAll(/data-widget="([^"]+)"/g)].map(x=>x[1]);
+assert.deepEqual(householdOrder(householdUI),['hero','categories','trend','pace','goals','opportunities','reserve']);
+const desktopHousehold=boot({width:1200});desktopHousehold.change('experience-mode','household');
+assert.deepEqual(householdOrder(desktopHousehold),['hero','pace','goals','opportunities','reserve','categories','trend']);
+desktopHousehold.click('nav','Settings');desktopHousehold.change('widget-mode','household');desktopHousehold.click('widget-toggle','pace',{mode:'household'});
+const oldMobile=boot({store:desktopHousehold.store,width:390});oldMobile.change('experience-mode','household');
+assert.deepEqual(householdOrder(oldMobile),['hero','categories','trend','goals','opportunities','reserve']);
+oldMobile.click('nav','Settings');oldMobile.change('widget-mode','household');oldMobile.click('widget-up','trend',{mode:'household'});oldMobile.click('nav','Overview');
+assert.deepEqual(householdOrder(oldMobile).slice(0,3),['hero','trend','categories']);
+assert.deepEqual(householdOrder(boot({store:oldMobile.store,width:1200})),['hero','goals','opportunities','reserve','categories','trend']);
+assert.deepEqual(householdOrder(boot({store:oldMobile.store,width:390})).slice(0,3),['hero','trend','categories']);
+oldMobile.click('nav','Settings');oldMobile.click('widgets-reset','',{mode:'household'});oldMobile.click('nav','Overview');
+assert.deepEqual(householdOrder(oldMobile),['hero','categories','trend','pace','goals','opportunities','reserve']);
+assert.equal(oldMobile.store.get(LK),ledger);
+
 householdUI.has('household-dashboard');householdUI.has('Cash margin');householdUI.has('Our savings goals');householdUI.has('Home fund');householdUI.has('Spending plan');householdUI.has('Make room to save');householdUI.has('Financial cushion');householdUI.has('Where it goes');householdUI.has('Last six months');householdUI.has('Mar 2026');assert.match(householdUI.elements.top.innerHTML,/value="MTD" selected/);
 assert.ok(householdUI.elements.nav.innerHTML.includes('data-value="Goals"'));
 assert.equal(householdUI.store.get(LK),ledger);
