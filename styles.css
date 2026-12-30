@@ -498,7 +498,10 @@ input[type=color]{height:42px;padding:5px;cursor:pointer}.settings-grid .actions
 @media(max-width:720px){
  .drivers-tabs{display:flex;margin:0 0 10px;gap:3px}
  .drivers-tabs button{flex:1;min-width:0;padding:8px 6px;font-size:11px;white-space:nowrap}
- .driver-section[data-active="false"]{display:none}
+ /* All three panes share the same track. Invisible panes preserve the maximum
+    content height so selecting a shorter one cannot clamp document scroll. */
+ .drivers-grid>.driver-section{grid-area:1/1;align-self:start}
+ .driver-section[data-active="false"]{visibility:hidden;pointer-events:none}
 }
 
 /* Goal tracking: confirmed balances and visible milestones, with compact cards. */
@@ -761,3 +764,6 @@ input[type=color]{height:42px;padding:5px;cursor:pointer}.settings-grid .actions
 .transaction-source-text{font-size:12px;line-height:1.4;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
 .tr-desc{max-width:580px;min-width:0}
 @media(max-width:720px){.transaction-source-text{font-size:11px}.transaction-source-label{font-size:9px}.tr-desc{max-width:56vw}.analytics-detail-dashboard{gap:12px}}
+
+/* The app restores the interaction anchor itself when updating a slicer. */
+html{overflow-anchor:none}

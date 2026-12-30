@@ -108,14 +108,14 @@ const dateUi=boot({store:new Map([[LK,ledger],[DK,JSON.stringify({desktop:'analy
 const top=()=>dateUi.elements.top.innerHTML;
 assert.ok(top().includes('data-field="asOfYear"'));assert.ok(top().includes('data-field="asOf"'));
 assert.equal((top().match(/class="report-month-choice/g)||[]).length,12);assert.match(top(),/data-value="2026-03" aria-pressed="true"/);assert.match(top(),/data-value="2026-04" aria-pressed="false"[^>]*disabled/);
-assert.match(dateUi.v(),/class="dashboard-widget widget-trend"[\s\S]*?<div class="dashboard-widget widget-categories"[\s\S]*?<div class="dashboard-widget widget-goals"[\s\S]*?<div class="dashboard-widget widget-opportunities"/);dateUi.has('category-mix-compact');assert.ok(!dateUi.v().includes('analytics-stack'));
+assert.match(dateUi.v(),/class="dashboard-widget widget-categories"[\s\S]*?<div class="dashboard-widget widget-trend"[\s\S]*?<div class="dashboard-widget widget-goals"[\s\S]*?<div class="dashboard-widget widget-opportunities"/);dateUi.has('category-mix-compact');assert.ok(!dateUi.v().includes('analytics-stack'));
 dateUi.click('chart-month','2026-02');assert.ok(top().includes('Clear Feb 2026 focus'));dateUi.click('as-of-month','2026-01');assert.ok(!top().includes('Clear Feb 2026 focus'));assert.match(top(),/data-value="2026-01" aria-pressed="true"/);
 assert.equal(JSON.parse(dateUi.store.get(LK)).report.asOf,'2026-01');dateUi.change('asOfYear','2025');assert.match(top(),/data-value="2025-01" aria-pressed="true"/);
 dateUi.click('as-of-month','2025-12');dateUi.change('asOfYear','2026');assert.match(top(),/data-value="2026-03" aria-pressed="true"/);assert.equal(JSON.parse(dateUi.store.get(LK)).report.period,'YTD');
 dateUi.change('asOf','2025-02');assert.match(top(),/data-value="2025-02" aria-pressed="true"/);dateUi.click('as-of-month','2026-03');assert.match(top(),/data-value="2026-03" aria-pressed="true"/);
 dateUi.click('nav','Settings');assert.ok(!top().includes('report-date-strip'));dateUi.click('nav','Overview');
-for(const ids of [['kpis','health','trend','categories','trends','goals','opportunities','ratios','merchants'],['kpis','health','trend','goals','categories','trends','opportunities','ratios','merchants']]){
- const migrated=boot({store:new Map([[LK,ledger],[DK,JSON.stringify({desktop:'analytics',widgets:{analytics:ids.map(id=>({id,enabled:true}))}})]])});assert.ok(migrated.v().indexOf('data-widget="categories"')<migrated.v().indexOf('data-widget="goals"'));assert.ok(migrated.v().indexOf('data-widget="goals"')<migrated.v().indexOf('data-widget="opportunities"'));
+for(const ids of [['kpis','health','trend','categories','goals','opportunities','trends','ratios','merchants'],['kpis','health','trend','categories','trends','goals','opportunities','ratios','merchants'],['kpis','health','trend','goals','categories','trends','opportunities','ratios','merchants']]){
+ const migrated=boot({store:new Map([[LK,ledger],[DK,JSON.stringify({desktop:'analytics',widgets:{analytics:ids.map(id=>({id,enabled:true}))}})]])});assert.ok(migrated.v().indexOf('data-widget="categories"')<migrated.v().indexOf('data-widget="trend"'));assert.ok(migrated.v().indexOf('data-widget="categories"')<migrated.v().indexOf('data-widget="goals"'));assert.ok(migrated.v().indexOf('data-widget="goals"')<migrated.v().indexOf('data-widget="opportunities"'));
 }
 const fixtureMix=()=>vm.runInContext('__testMix(Array.from({length:8},(_,i)=>({name:"Category "+(i+1),total:800-i*100})),3600,true)',dateUi.ctx);
 const mix=fixtureMix();assert.match(mix,/category-mix-compact/);assert.equal((mix.match(/class="mix-row"/g)||[]).length,5);assert.match(mix,/Other categories<\/span><b>\$6<\/b>/);assert.match(mix,/5 of 8 categories · 83.3%/);assert.equal((mix.match(/class="mix-slice"/g)||[]).length,6);
@@ -162,3 +162,25 @@ console.log('PASS: separate Analytics navigation, cash margin, cumulative margin
  const before=newer.store.get(LK);await upload(newer);newer.click('cancel-capital-one');assert.equal(newer.store.get(LK),before);
  console.log('PASS: Capital One file format, same-day order, account validation, preview, balance update, repeat import, preservation of newer manual balance, isolation from ledger and goals');
 })().catch(e=>{console.error(e);process.exitCode=1});
+
+// In-place segmented-driver updates keep the surrounding markup (and scroll anchor) intact.
+const stable=boot({width:390}),beforeStable=stable.v();
+const mockTabs=['changed','over','habits'].map(value=>({dataset:{act:'driver-view',value},classList:{toggle(name,active){this.active=active}},setAttribute(name,value){this[name]=value}})),mockSections=['changed','over','habits'].map(driver=>({dataset:{driver,active:String(driver==='changed')}}));
+const panel={querySelectorAll:s=>s.includes('button')?mockTabs:mockSections};
+mockTabs[2].closest=()=>panel;
+stable.events.click({target:{closest:()=>mockTabs[2]}});
+assert.equal(stable.v(),beforeStable,'driver switch should not replace dashboard');
+assert.equal(mockTabs[2]['aria-pressed'],'true');assert.equal(mockTabs[0]['aria-pressed'],'false');assert.equal(mockSections[2].dataset.active,'true');assert.equal(mockSections[0].dataset.active,'false');
+assert.ok(stable.v().indexOf('data-widget="categories"')<stable.v().indexOf('data-widget="trend"'));
+console.log('PASS: in-place driver selection and composition-first overview');
+// A recalculated slicer can move in document coordinates while staying at the
+// same viewport position: restore the matching replacement without focus scroll.
+const anchored=boot({width:390}),anchorData={act:'intensity',value:'Aggressive'};
+const oldControl={tagName:'BUTTON',type:'submit',dataset:anchorData,getBoundingClientRect:()=>({top:210})};
+let refocused=false,restoredY=null,lookups=0;
+const newControl={tagName:'BUTTON',type:'submit',dataset:{...anchorData},getBoundingClientRect:()=>({top:160}),focus:opts=>{assert.ok(opts.preventScroll);refocused=true}};
+anchored.document.querySelectorAll=selector=>selector==='[data-act]'?[lookups++===0?oldControl:newControl]:[];
+anchored.document.activeElement=oldControl;anchored.ctx.window.scrollY=900;anchored.ctx.window.scrollX=0;anchored.ctx.window.scrollTo=opts=>{restoredY=opts.top;assert.equal(opts.behavior,'instant')};
+anchored.events.click({target:{closest:()=>oldControl}});
+assert.equal(restoredY,850);assert.equal(refocused,true);
+console.log('PASS: calculation refresh restores slicer viewport position and keyboard focus');
