@@ -747,14 +747,14 @@ input[type=color]{height:42px;padding:5px;cursor:pointer}.settings-grid .actions
    theme and viewport. Neutral inactive options remain visually subordinate. */
 .seg button[aria-pressed="true"],
 :root[data-scheme="dark"] .seg button[aria-pressed="true"]:not(.primary){
- background:color-mix(in srgb,var(--accent) 17%,var(--panel));
- color:var(--ink);border-color:var(--accent);font-weight:650;
+ background:var(--soft)!important;background:color-mix(in srgb,var(--accent) 17%,var(--panel))!important;
+ color:var(--ink)!important;border-color:var(--accent)!important;font-weight:650;
 }
 :root[data-scheme="dark"] .seg button[aria-pressed="true"]:not(.primary){
- background:color-mix(in srgb,var(--accent) 40%,var(--panel));
+ background:#496474!important;background:color-mix(in srgb,var(--accent) 40%,var(--panel))!important;
 }
 .seg button[aria-pressed="false"]{border-color:transparent;color:var(--muted)}
-:root[data-scheme="dark"] .seg button[aria-pressed="false"]:not(.primary){background:transparent;border-color:transparent;color:var(--muted)}
+:root[data-scheme="dark"] .seg button[aria-pressed="false"]:not(.primary){background:transparent!important;border-color:transparent!important;color:var(--muted)!important}
 .analytics-detail-dashboard{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0}
 .transaction-source{display:grid;gap:2px;margin-top:6px;min-width:0;max-width:100%;overflow-wrap:anywhere}
 .transaction-source-label{font-size:10px;font-weight:650;color:var(--muted)}
