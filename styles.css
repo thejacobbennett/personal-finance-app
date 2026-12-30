@@ -559,3 +559,7 @@ input[type=color]{height:42px;padding:5px;cursor:pointer}.settings-grid .actions
  .mini-month small{font-size:10px;white-space:nowrap}
 }
 @media(max-width:350px){.cash-equation-item>b{font-size:clamp(12px,4vw,14px)}.cash-operator{font-size:15px}.cash-equation-compare{font-size:9px}.cash-summary-analytics .essential-cash-heading>span{font-size:9px}}
+
+/* Keep the selected chart mode unmistakable in both color schemes. */
+:root[data-scheme="dark"] .trend-tabs button:not(.primary){background:transparent;border-color:transparent;color:var(--muted)}
+:root[data-scheme="dark"] .trend-tabs button.active:not(.primary){background:var(--soft);border-color:var(--accent);color:var(--accent)}
