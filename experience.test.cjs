@@ -105,7 +105,7 @@ console.log('PASS: combined trend chart, one visible series family, independent 
 
 // Desktop calendar and the compact responsive dashboard share the original period model.
 const dateUi=boot({store:new Map([[LK,ledger],[DK,JSON.stringify({desktop:'analytics',phone:'analytics'})]])});
-const top=()=>dateUi.elements.top.innerHTML;
+const top=()=>dateUi.elements['report-filters'].innerHTML;
 assert.ok(top().includes('data-field="asOfYear"'));assert.ok(top().includes('data-field="asOf"'));
 assert.equal((top().match(/class="report-month-choice/g)||[]).length,12);assert.match(top(),/data-value="2026-03" aria-pressed="true"/);assert.match(top(),/data-value="2026-04" aria-pressed="false"[^>]*disabled/);
 assert.match(dateUi.v(),/class="dashboard-widget widget-categories"[\s\S]*?<div class="dashboard-widget widget-trend"[\s\S]*?<div class="dashboard-widget widget-goals"[\s\S]*?<div class="dashboard-widget widget-opportunities"/);dateUi.has('category-mix-compact');assert.ok(!dateUi.v().includes('analytics-stack'));
@@ -220,7 +220,7 @@ oldMobile.click('nav','Settings');oldMobile.click('widgets-reset','',{mode:'hous
 assert.deepEqual(householdOrder(oldMobile),['hero','categories','trend','pace','goals','opportunities','reserve']);
 assert.equal(oldMobile.store.get(LK),ledger);
 
-householdUI.has('household-dashboard');householdUI.has('Cash margin');householdUI.has('Our savings goals');householdUI.has('Home fund');householdUI.has('Spending plan');householdUI.has('Make room to save');householdUI.has('Financial cushion');householdUI.has('Where it goes');householdUI.has('Last six months');householdUI.has('Mar 2026');assert.match(householdUI.elements.top.innerHTML,/value="MTD" selected/);
+householdUI.has('household-dashboard');householdUI.has('Cash margin');householdUI.has('Our savings goals');householdUI.has('Home fund');householdUI.has('Spending plan');householdUI.has('Make room to save');householdUI.has('Financial cushion');householdUI.has('Where it goes');householdUI.has('Last six months');householdUI.has('Mar 2026');assert.match(householdUI.elements['report-filters'].innerHTML,/value="MTD" selected/);
 assert.ok(householdUI.elements.nav.innerHTML.includes('data-value="Goals"'));
 assert.equal(householdUI.store.get(LK),ledger);
 householdUI.click('home-scenario','Aggressive');assert.equal(householdUI.store.get(LK),ledger,'preview must not modify common targets');
@@ -236,14 +236,14 @@ for(const type of ['margin','cash','ratio']){
  householdUI.click('home-trend',type);const months=homeMonthButtons(householdUI);assert.equal(months.length,12);assert.equal(months[0],'2025-04');assert.equal(months.at(-1),'2026-03');
  assert.match(householdUI.v(),/data-act="home-history" data-value="12" aria-pressed="true"/);
 }
-assert.match(householdUI.elements.top.innerHTML,/value="MTD" selected/);
+assert.match(householdUI.elements['report-filters'].innerHTML,/value="MTD" selected/);
 assert.equal(householdUI.store.get(LK),ledger,'changing chart duration must not write the shared ledger');
 const restoredHistory=boot({store:householdUI.store,width:390});restoredHistory.has('Last 12 months');assert.equal(homeMonthButtons(restoredHistory).length,12);
 householdUI.click('home-history','6');assert.equal(homeMonthButtons(householdUI).length,6);
 
 householdUI.click('nav','Goals');householdUI.has('Home fund');householdUI.has('Balance history');householdUI.click('nav','Plan');householdUI.has('Monthly spending targets');householdUI.has('Regional starter estimates');
 householdUI.click('nav','Overview');householdUI.click('home-apply-scenario');assert.equal(JSON.parse(householdUI.store.get(LK)).intensity,'Aggressive');
-householdUI.change('period','R12');householdUI.change('experience-mode','analytics');assert.match(householdUI.elements.top.innerHTML,/value="YTD" selected/);householdUI.change('experience-mode','household');assert.match(householdUI.elements.top.innerHTML,/value="R12" selected/);assert.equal(JSON.parse(householdUI.store.get(LK)).report.period,'YTD');
+householdUI.change('period','R12');householdUI.change('experience-mode','analytics');assert.match(householdUI.elements['report-filters'].innerHTML,/value="YTD" selected/);householdUI.change('experience-mode','household');assert.match(householdUI.elements['report-filters'].innerHTML,/value="R12" selected/);assert.equal(JSON.parse(householdUI.store.get(LK)).report.period,'YTD');
 const starterUI=boot({store:new Map(),width:320});starterUI.change('experience-mode','household');starterUI.has('Suggested monthly expenses');starterUI.has('Customize suggested plan');starterUI.click('nav','Plan');starterUI.has('Suggested monthly plan');starterUI.has('Debt &amp; financial costs');starterUI.has('BLS Consumer Expenditure Survey');starterUI.has('No income is assumed');
 starterUI.change('home-region','West');starterUI.change('home-people','5');starterUI.change('home-starter-amount','2100',{key:'Housing & bills'});const starter=JSON.parse(starterUI.store.get(LK));assert.equal(starter.householdStarter.region,'West');assert.equal(starter.householdStarter.people,5);assert.equal(starter.householdStarter.amounts['Housing & bills'],210000);assert.equal(starter.rows.length,0);
 starterUI.click('nav','Overview');starterUI.has('West · 5 people');starterUI.click('nav','Settings');starterUI.change('widget-mode','household');starterUI.has('Show Our savings goals');starterUI.click('widget-toggle','reserve',{mode:'household'});starterUI.click('nav','Overview');assert.ok(!starterUI.v().includes('data-widget="reserve"'));
@@ -272,3 +272,34 @@ for(const [mode,key,cls,limit] of [['essential','compact-essential','opportunity
 assert.equal(householdDemo.writes.length,0);assert.equal(householdDemo.reads.length,0);
 console.log('PASS: expandable ranked opportunity lists across Household, Essential and Analytics; per-tab expansion and isolated demo');
 console.log('PASS: separate opt-in Household experience, MTD default and independent period, history plan, preview/apply, actual savings goals, spending type drill, trend views, regional starter editing, widget preferences and demo isolation');
+
+// Demo reports are complete and deliberately illustrate both cash surplus and deficit.
+const freshDemo=boot({demo:true,width:390});
+const controls=instance=>instance.elements['report-filters'].innerHTML;
+assert.match(controls(freshDemo),/value="2026-11" selected/);
+assert.match(controls(freshDemo),/data-value="2026-12" aria-pressed="false"[^>]*disabled/);
+assert.ok(!freshDemo.v().includes('coverage-notice'));
+const demoStats=vm.runInContext("Model.monthlyStats(DemoFinance.rows,Model.monthRange('2026-06','2026-11'))",freshDemo.ctx);
+assert.equal(demoStats.length,6);
+assert.ok(demoStats.every(x=>x.count>0));
+assert.ok(demoStats.some(x=>x.income>x.spend));
+assert.ok(demoStats.some(x=>x.income<x.spend));
+assert.ok(vm.runInContext("Model.monthRange('2025-01',DemoFinance.report.asOf).every(m=>DemoFinance.rows.some(t=>t.date===m+'-'+new Date(+m.slice(0,4),+m.slice(-2),0).getDate()))",freshDemo.ctx));
+for(const mode of ['household','essential','analytics','legacy','data']){
+ freshDemo.change('experience-mode',mode);
+ assert.ok(!freshDemo.v().includes('coverage-notice'),mode);
+ assert.ok(!controls(freshDemo).includes('cloud-status'));
+ assert.ok(!controls(freshDemo).includes('data-value="Imports"'));
+ assert.ok(!freshDemo.elements.top.innerHTML.includes('data-value="Imports"'));
+}
+freshDemo.click('nav','Analytics');
+assert.match(freshDemo.elements.top.innerHTML,/<h1>Deeper Analytics<\/h1>/);
+assert.match(freshDemo.elements.nav.innerHTML,/<span>Deeper Analytics<\/span>/);
+freshDemo.click('nav','Imports');
+assert.equal(freshDemo.elements['report-filters'].hidden,true);
+const privatePartial=boot();
+assert.ok(privatePartial.v().includes('coverage-notice'));
+assert.ok(!privatePartial.elements.top.innerHTML.includes('data-value="Imports"'));
+assert.ok(privatePartial.elements.nav.innerHTML.includes('Sign in / Import'));
+assert.ok(fs.readFileSync('styles.css','utf8').includes('.report-toolbar{position:sticky;'));
+console.log('PASS: complete demo months, positive and negative cash margin, unchanged private coverage warnings, pinned report controls, Deeper Analytics navigation, and imports moved out of header');

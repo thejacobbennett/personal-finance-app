@@ -8,7 +8,7 @@ function boot({demo=false,seed=null,hash=''}={}){
  const click=(act,v='')=>events.click({target:{closest:()=>({dataset:{act,value:v}})}});
  return {document,els,events,styles,click,get saved(){return saved},get reads(){return reads},get writes(){return writes},get cleaned(){return cleaned}};
 }
-let a=boot();assert.equal(a.document.title,'Household Finances');assert.ok(a.els.top.innerHTML.includes('Sign in / Import'));
+let a=boot();assert.equal(a.document.title,'Household Finances');assert.ok(a.els.nav.innerHTML.includes('Sign in / Import'));
 a.click('nav','Imports');assert.ok(a.els.view.innerHTML.includes('Create an account'));a.click('cloud-auth-signup');assert.ok(a.els.dialog.innerHTML.includes('Confirm password'));assert.ok(a.els.dialog.innerHTML.includes('Verify email'));assert.ok(a.els.dialog.innerHTML.includes('Return')||a.els.dialog.innerHTML.includes('Sign in'));
 a.click('nav','Settings');assert.ok(a.els.view.innerHTML.includes('Household name'));assert.ok(a.els.view.innerHTML.includes('Display density'));
 const form={id:'appearance-form',elements:Object.fromEntries(Object.entries({name:'Test Family Household',theme:'custom',accent:'#a25c43',sidebar:'#493128',background:'#faf5ef',density:'compact'}).map(([k,v])=>[k,{value:v}]))};a.els['appearance-form']=form;a.events.submit({preventDefault(){},target:form});assert.equal(a.document.title,'Test Family Household');assert.equal(a.styles['--primary-bg'],'#a25c43');assert.equal(a.document.documentElement.dataset.density,'compact');assert.equal(JSON.parse(a.saved).appearance.name,'Test Family Household');

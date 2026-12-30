@@ -934,3 +934,26 @@ button.household-number:hover,button.household-equation-number:hover{text-decora
 .opportunity-more{justify-self:start;align-self:flex-start;margin:8px 0}
 .opportunity-extra{display:grid;min-width:0}
 .opportunity-extra[hidden]{display:none}
+
+/* Keep just the global reporting slicers in reach while scrolling. */
+.top .page-heading{grid-column:1/-1}
+.top{margin-bottom:9px}
+.report-toolbar{position:sticky;top:0;z-index:21;min-width:0;background:var(--bg);padding:8px 0 10px;margin:0 0 14px;border-bottom:1px solid var(--line)}
+.report-toolbar[hidden],.sync-notice[hidden]{display:none!important}
+.report-toolbar .report-period-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:8px;width:100%;min-width:0}
+.report-toolbar .report-period-controls label{min-width:0}
+.report-toolbar .report-period-controls label select{width:100%;min-width:0;max-width:100%;height:42px}
+.report-toolbar .focus-chip{margin-top:4px;justify-self:start}
+#merchant-analysis,.merchant-chart,#plan-finance-section{scroll-margin-top:calc(var(--report-toolbar-height,70px) + 12px)}
+@media(min-width:1051px){
+ .report-toolbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(140px,175px);gap:5px 12px;align-items:end}
+ .report-toolbar>.report-date-strip{grid-column:1}
+ .report-toolbar>.report-period-controls{grid-column:2;grid-template-columns:minmax(0,1fr)}
+ .report-toolbar>.focus-chip{grid-column:1/-1}
+}
+@media(max-width:720px){
+ .report-toolbar{top:var(--mobile-nav-height,58px);margin-inline:-13px;padding:6px 13px 8px;margin-bottom:10px}
+ .report-toolbar .report-period-controls{gap:8px}
+ .report-toolbar .report-period-controls label select{height:38px;min-height:38px}
+ #merchant-analysis,.merchant-chart,#plan-finance-section{scroll-margin-top:calc(var(--mobile-nav-height,58px) + var(--report-toolbar-height,70px) + 12px)}
+}

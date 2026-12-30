@@ -934,8 +934,31 @@ button.household-number:hover,button.household-equation-number:hover{text-decora
 .opportunity-more{justify-self:start;align-self:flex-start;margin:8px 0}
 .opportunity-extra{display:grid;min-width:0}
 .opportunity-extra[hidden]{display:none}
+
+/* Keep just the global reporting slicers in reach while scrolling. */
+.top .page-heading{grid-column:1/-1}
+.top{margin-bottom:9px}
+.report-toolbar{position:sticky;top:0;z-index:21;min-width:0;background:var(--bg);padding:8px 0 10px;margin:0 0 14px;border-bottom:1px solid var(--line)}
+.report-toolbar[hidden],.sync-notice[hidden]{display:none!important}
+.report-toolbar .report-period-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:8px;width:100%;min-width:0}
+.report-toolbar .report-period-controls label{min-width:0}
+.report-toolbar .report-period-controls label select{width:100%;min-width:0;max-width:100%;height:42px}
+.report-toolbar .focus-chip{margin-top:4px;justify-self:start}
+#merchant-analysis,.merchant-chart,#plan-finance-section{scroll-margin-top:calc(var(--report-toolbar-height,70px) + 12px)}
+@media(min-width:1051px){
+ .report-toolbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(140px,175px);gap:5px 12px;align-items:end}
+ .report-toolbar>.report-date-strip{grid-column:1}
+ .report-toolbar>.report-period-controls{grid-column:2;grid-template-columns:minmax(0,1fr)}
+ .report-toolbar>.focus-chip{grid-column:1/-1}
+}
+@media(max-width:720px){
+ .report-toolbar{top:var(--mobile-nav-height,58px);margin-inline:-13px;padding:6px 13px 8px;margin-bottom:10px}
+ .report-toolbar .report-period-controls{gap:8px}
+ .report-toolbar .report-period-controls label select{height:38px;min-height:38px}
+ #merchant-analysis,.merchant-chart,#plan-finance-section{scroll-margin-top:calc(var(--mobile-nav-height,58px) + var(--report-toolbar-height,70px) + 12px)}
+}
 </style></head><body>
-<div class="shell"><aside class="sidebar"><div class="brand"><span class="logo home-mark" aria-hidden="true"></span><div><strong id="brand-title">Household Finances</strong></div></div><nav class="nav" id="nav"></nav><div class="side-foot" id="side-foot">Private local workspace<br>Data stays in this browser.<br>Back up regularly.</div></aside><main class="main"><div class="mobile-household"><button class="mobile-menu-toggle" id="mobile-menu-toggle" data-act="mobile-menu" aria-label="Open navigation" aria-expanded="false" aria-controls="mobile-nav"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><span class="mobile-brand-icon home-mark" aria-hidden="true"></span><strong id="mobile-brand-title">Household Finances</strong><nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation" hidden></nav></div><header class="top" id="top"></header><div id="view"><div class="card"><h2>Opening your workspace…</h2><p class="muted">If this message remains, the application script could not start. Try reopening the downloaded HTML in Chrome or Edge.</p></div></div></main></div>
+<div class="shell"><aside class="sidebar"><div class="brand"><span class="logo home-mark" aria-hidden="true"></span><div><strong id="brand-title">Household Finances</strong></div></div><nav class="nav" id="nav"></nav><div class="side-foot" id="side-foot">Private local workspace<br>Data stays in this browser.<br>Back up regularly.</div></aside><main class="main"><div class="mobile-household"><button class="mobile-menu-toggle" id="mobile-menu-toggle" data-act="mobile-menu" aria-label="Open navigation" aria-expanded="false" aria-controls="mobile-nav"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><span class="mobile-brand-icon home-mark" aria-hidden="true"></span><strong id="mobile-brand-title">Household Finances</strong><nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation" hidden></nav></div><header class="top" id="top"></header><section id="report-filters" class="report-toolbar" aria-label="Reporting filters" hidden></section><div id="sync-notice" class="notice sync-notice" role="alert" hidden></div><div id="view"><div class="card"><h2>Opening your workspace…</h2><p class="muted">If this message remains, the application script could not start. Try reopening the downloaded HTML in Chrome or Edge.</p></div></div></main></div>
 <dialog class="modal" id="dialog"></dialog><div role="status" class="toast" id="toast"></div><div id="chart-tooltip" class="chart-tooltip" role="region" aria-label="Chart details" hidden></div><input hidden type="file" id="file" accept=".csv,.json"><script>/* Household Finance: calendar-aware, cents-based financial model. No network calls. */
 const Model=(()=>{
 const C=s=>Math.round(Number(s||0)*100),money=c=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(c/100),exact=c=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(c/100);
@@ -1363,13 +1386,14 @@ const FinanceCloud = (() => {
 
 /* Deliberately fictional data, isolated from both personal browser storage and the cloud. */
 const DemoFinance=(()=>{
- const rows=[];
+ const rows=[],asOf='2026-11',snapshotDate='2026-11-30';
  function tx(m,i,merchant,category,sub,amount,kind='Flexible',flow='Expense',review=false,day=12){
   const date=m+'-'+String(day).padStart(2,'0');
   rows.push({id:'demo-'+m+'-'+i,originalId:'demo-'+m+'-'+i,source:i%3===0?'Demo credit card':'Demo checking',date,post:date,budget:m,amount:Math.round(amount*100),raw:merchant,memo:'',merchant,category,sub,kind,flow,review,note:'Fictional demonstration transaction',sourceCat:'',sourceType:'Demo'});
  }
  for(const year of [2025,2026])for(let k=1;k<=12;k++){
   const m=year+'-'+String(k).padStart(2,'0'),n=year===2025?1.08:1,season=1+(Math.sin(k*1.35)*.14)+(k>6?.12:0);
+  if(m>asOf)continue;
   tx(m,1,'Example employer','Income','Primary payroll',4650,'Non-spending','Income',false,5);
   tx(m,2,'Example employer','Income','Primary payroll',4650,'Non-spending','Income',false,21);
   if(k===7)tx(m,3,'Example employer','Income','Annual bonus',4200,'Non-spending','Income',false,10);
@@ -1388,12 +1412,16 @@ const DemoFinance=(()=>{
   tx(m,39,'Community fund','Giving','Charitable giving',-325,'Fixed');
   tx(m,40,'Demo lender','Debt payments','Student loan payment',-440,'Fixed');
   tx(m,41,'Demo credit card','Financial costs','Credit card interest',-85*season,'Financial cost');
-  tx(m,42,'Demo Savings','Transfer','Savings transfer',-800,'Non-spending','Transfer');
+  tx(m,42,'Demo Savings','Transfer','Savings transfer',-800,'Non-spending','Transfer',false,new Date(year,k,0).getDate());
   tx(m,43,'Stream demo','Entertainment','Subscriptions',-32,'Flexible');
   tx(m,44,'Evening at the movies','Entertainment','Recreation',-95*season);
+  // Occasional large purchases create realistic surplus and deficit months.
+  if(m==='2025-09')tx(m,46,'Example Auto Repairs','Transportation','Auto repairs',-3400,'Periodic');
+  if(m==='2026-08')tx(m,46,'Family getaway demo','Entertainment','Travel',-4100,'Periodic');
+  if(m==='2026-10')tx(m,46,'Maple Home Supply','Shopping','Furniture',-3400,'Periodic');
   if(k%3===0)tx(m,45,'Unrecognized merchant demo','Needs review','Unidentified expense',-64,'Unknown','Expense',true);
  }
- return {appearance:{name:'Morgan Household Finances',theme:'ocean',density:'comfortable'},rows,report:{asOf:'2026-12',period:'YTD',basis:'priorMonth'},savings:{balance:20300,monthly:1800,targetMonthly:2400,apy:3.5},goals:[{id:'demo-goal',name:'Home fund',target:70000,current:18400,monthly:2400,apy:3.5,targetDate:'2028-10-31',history:[{date:'2026-08-31',balance:9800},{date:'2026-09-30',balance:11900},{date:'2026-10-31',balance:14200},{date:'2026-11-30',balance:16600},{date:'2026-12-29',balance:18400}]},{id:'demo-goal-2',name:'Vacation fund',target:5000,current:1900,monthly:350,apy:3.5,targetDate:'2027-09-30',history:[{date:'2026-09-30',balance:850},{date:'2026-10-31',balance:1200},{date:'2026-11-30',balance:1550},{date:'2026-12-29',balance:1900}]}],imports: [{date:'2026-12-29',format:'Synthetic sample',added:rows.length,skipped:0}]};
+ return {appearance:{name:'Morgan Household Finances',theme:'ocean',density:'comfortable'},rows,snapshotDate,report:{asOf,period:'YTD',basis:'priorMonth'},savings:{balance:20300,monthly:1800,targetMonthly:2400,apy:3.5},goals:[{id:'demo-goal',name:'Home fund',target:70000,current:18400,monthly:2400,apy:3.5,targetDate:'2028-10-31',history:[{date:'2026-08-31',balance:9800},{date:'2026-09-30',balance:11900},{date:'2026-10-31',balance:14200},{date:'2026-11-15',balance:16600},{date:snapshotDate,balance:18400}]},{id:'demo-goal-2',name:'Vacation fund',target:5000,current:1900,monthly:350,apy:3.5,targetDate:'2027-09-30',history:[{date:'2026-09-30',balance:850},{date:'2026-10-31',balance:1200},{date:'2026-11-15',balance:1550},{date:snapshotDate,balance:1900}]}],imports: [{date:snapshotDate,format:'Synthetic sample',added:rows.length,skipped:0}]};
 })();
 </script><script>"use strict";
 (() => {
@@ -1453,7 +1481,7 @@ if(demo)data=hydrate(DemoFinance);
 const cloud={restoring:false,session:false,current:null,revision:0,list:[],members:[],dirty:false,busy:false,error:'',timer:null,localBefore:null};
 if(typeof window.addEventListener==='function')window.addEventListener('beforeunload',e=>{if(cloud.session&&(cloud.dirty||cloud.busy)){e.preventDefault();e.returnValue=''}});
 function cloudStatus(){if(demo)return 'Synthetic demo';if(cloud.restoring)return 'Opening household…';if(!cloud.session)return 'Sign in / Import';if(!cloud.current)return 'Signed in · no workspace';return cloud.error?'Sync needs attention':cloud.busy||cloud.dirty?'Syncing…':'Cloud synced'}
-function updateStatus(){const el=$('cloud-status');if(el)el.textContent=cloudStatus()}
+function updateStatus(){const el=$('cloud-status');if(el)el.textContent=cloudStatus();const notice=$('sync-notice');if(notice){notice.hidden=demo||!cloud.error;notice.textContent=notice.hidden?'':'Cloud sync needs attention. Open Imports to review or retry sync.'}}
 function writeCloud(){if(!cloud.current)return;cloud.dirty=true;updateStatus();clearTimeout(cloud.timer);cloud.timer=setTimeout(()=>flushCloud(),550)}
 async function flushCloud(){
  if(!cloud.current||cloud.busy||!cloud.dirty)return !cloud.dirty;
@@ -1549,7 +1577,7 @@ function reportSettings(){return data.report??={period:'YTD',basis:'priorMonth',
 function save(){if(demo)return true;if(cloud.session){if(cloud.current)writeCloud();else toast('Create or join a household before saving cloud changes.');return Boolean(cloud.current)}try{localStorage.setItem(KEY,JSON.stringify(data));return true}catch(e){toast('Browser storage unavailable or full. Back up before closing.');return false}}
 let toastTimeout;function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>el.classList.remove('show'),4500)}
 const navs=[['Overview','⌂'],['Analytics','⌁'],['Spending','▥'],['Plan','◎'],['Transactions','≡'],['Growth','↗'],['Imports','⇄'],['Settings','⚙']];
-const navButton=([n,i])=>'<button data-act="nav" data-value="'+E(n)+'" class="'+(ui.page===n?'active':'')+'" '+(ui.page===n?'aria-current="page"':'')+'><span class="icon" aria-hidden="true">'+i+'</span><span>'+E(experienceMode()==='essential'&&n==='Overview'?'Home':experienceMode()==='essential'&&n==='Plan'?'Goals':experienceMode()==='data'&&n==='Overview'?'Data Explorer':n)+'</span></button>';
+const navButton=([n,i])=>'<button data-act="nav" data-value="'+E(n)+'" class="'+(ui.page===n?'active':'')+'" '+(ui.page===n?'aria-current="page"':'')+'><span class="icon" aria-hidden="true">'+i+'</span><span>'+E(experienceMode()==='essential'&&n==='Overview'?'Home':experienceMode()==='essential'&&n==='Plan'?'Goals':experienceMode()==='data'&&n==='Overview'?'Data Explorer':n==='Analytics'?'Deeper Analytics':n==='Imports'&&!demo&&!cloud.session?'Sign in / Import':n)+'</span></button>';
 function syncMobileMenu(returnFocus=false){
  const nav=$('mobile-nav'),toggle=$('mobile-menu-toggle');if(nav)nav.hidden=!ui.more;
  if(toggle){toggle.setAttribute?.('aria-expanded',String(ui.more));toggle.setAttribute?.('aria-label',ui.more?'Close navigation':'Open navigation');if(returnFocus)toggle.focus?.()}
@@ -1580,7 +1608,7 @@ function comparisonSettings(id){return {...reportSettings(),...data.chartCompari
 function chartBasisOptions(id){const c=chartGrain(id);return c==='monthly'?basisOptions:basisOptions.map(([k,v])=>[k,k==='priorMonth'?'Prior '+(c==='quarterly'?'quarter':'year'):k==='yearAgo'?'Same period last year':v])}
 function comparisonControls(id){const key=chartModeKey(id),r=comparisonSettings(id),attr=' data-chart="'+E(key)+'"';return '<label>Change compared with<select data-field="chart-comparison-basis"'+attr+'>'+options(chartBasisOptions(id),r.basis||'priorMonth')+'</select></label>'+((r.basis==='custom')?field('From month','chart-comparison-start',r.customStart||'','month',attr)+field('Through month','chart-comparison-end',r.customEnd||'','month',attr):'')}
 function ledgerSeries(name,filter=()=>true,type='spend',drill={},chartId='cash'){const {keys,buckets}=chartContext(chartId),allKeys=M.monthRange(data.rows.map(t=>t.budget).sort()[0]||keys[0],ui.asOf),all=M.monthlyStats(data.rows,allKeys),obs=M.monthlyStats(data.rows.filter(filter),allKeys),ys=new Map();for(const y of new Set(allKeys.map(m=>m.slice(0,4))))ys.set(y,M.metrics(data.rows.filter(t=>t.budget<=ui.asOf),y).smoothed);const table=new Map();for(let i=0;i<allKeys.length;i++){const a=all[i],b=obs[i],smooth=ys.get(a.m.slice(0,4))||0;let value=null,numerator=null,denominator=null;if(a.count){if(type==='spend')value=b.spend;else if(type==='income')value=b.income;else if(type==='margin')value=b.income-b.spend;else if(type==='smooth')value=smooth||null;else if(type==='ratioActual'){numerator=b.spend;denominator=b.income;value=denominator>0?numerator/denominator:null}else if(type==='ratioSmooth'){numerator=b.spend;denominator=smooth;value=denominator>0?numerator/denominator:null}else if(type==='break'){value=1;numerator=1;denominator=1}}table.set(a.m,{value,numerator,denominator})}const r=comparisonSettings(chartId),kind=type.startsWith('ratio')||type==='break'?'ratio':'flow';return {name,expenseMonthly:type==='spend'?table:null,...M.bucketSeries(buckets,table,kind),cumulativeValues:chartId==='spending'?M.bucketCumulativeValues(buckets,table):null,references:M.bucketComparisonValues(buckets,table,r.basis||'priorMonth',r.customStart,r.customEnd,kind),rollingValues:M.bucketRollingValues(buckets,table,kind),rolling12Values:M.rollingMonthlyValues(buckets.map(b=>b.end),table,kind,12),drill}}
-const titleMap={Goals:'Our savings goals',Overview:'Your financial picture',Analytics:'Analytics',Spending:'Understand your spending',Plan:'Build your savings plan',Housing:'Find the right home',Transactions:'Transaction ledger',Growth:'Make savings grow',Imports:'Sign in / Import',Settings:'Settings'};
+const titleMap={Goals:'Our savings goals',Overview:'Your financial picture',Analytics:'Deeper Analytics',Spending:'Understand your spending',Plan:'Build your savings plan',Housing:'Find the right home',Transactions:'Transaction ledger',Growth:'Make savings grow',Imports:'Sign in / Import',Settings:'Settings'};
 const subtitles={Goals:'Track actual progress toward the things you’re saving for.',Overview:'Spending, income and progress toward your goals.',Analytics:'Explore your cash flow, spending-to-income trends and financial health.',Spending:'Explore from category to individual purchase.',Plan:'Set realistic targets and choose your level of intensity.',Housing:'Market context, property criteria and affordability scenarios.',Transactions:'Review and correct your categorized activity.',Growth:'Compare savings scenarios and track goal funding.',Imports:'Sign in to your private household or import transaction files.',Settings:'Customize your household name and the look of your workspace.'};
 const options=(items,val)=>items.map(x=>'<option value="'+E(typeof x==='string'?x:x[0])+'" '+((typeof x==='string'?x:x[0])===val?'selected':'')+'>'+E(typeof x==='string'?x:x[1])+'</option>').join('');
 function reportingMonths(){const budgets=data.rows.map(t=>t.budget).filter(m=>/^\d{4}-(0[1-9]|1[0-2])$/.test(m)).sort(),latest=lastRecorded(),first=[budgets[0],latest,ui.asOf].filter(Boolean).sort()[0],end=[budgets.at(-1),latest,ui.asOf].filter(Boolean).sort().at(-1);return M.monthRange(first,end).reverse()}
@@ -1589,8 +1617,14 @@ function reportDateStrip(months){
  const years=[...new Set(months.map(m=>m.slice(0,4)))],y=ui.year,available=new Set(months),latest=lastRecorded();
  return '<div class="report-date-strip" aria-label="Reporting date"><label class="report-year">Year<select aria-label="As of year" data-field="asOfYear">'+options(years,y)+'</select></label><div class="report-month-group"><span class="report-date-label">As of month</span><div class="report-month-buttons" role="group" aria-label="As of month">'+monthNames.map((label,i)=>{const m=y+'-'+String(i+1).padStart(2,'0'),active=ui.asOf===m,enabled=available.has(m);return '<button type="button" class="report-month-choice'+(active?' active':'')+'" data-act="as-of-month" data-value="'+m+'" aria-pressed="'+active+'" aria-label="'+E(monthLabel(m))+'" '+(!enabled?'disabled title="Outside available reporting history"':'')+'>'+label+'</button>'}).join('')+'</div></div><button type="button" class="report-latest" data-act="as-of-month" data-value="'+E(latest)+'" title="Jump to the latest recorded month" aria-label="Latest recorded month: '+E(monthLabel(latest))+'" '+(ui.asOf===latest?'disabled':'')+'>Latest</button></div>'
 }
-function renderHeader(){const months=reportingMonths(),showPeriod=!['Imports','Settings'].includes(ui.page),controls=demo?'<span class="pill neutral" id="cloud-status">Synthetic demo</span><a class="primary button-link" href="./">Open private app</a>':cloud.restoring?'<span class="pill" id="cloud-status" role="status">Opening household…</span>':cloud.session?'<span class="pill" id="cloud-status">'+E(cloudStatus())+'</span><button class="primary" data-act="nav" data-value="Imports">Import</button>':'<button class="primary" data-act="nav" data-value="Imports" id="cloud-status">Sign in / Import</button>';
- $('top').innerHTML=displayBar()+'<div class="page-heading"><h1>'+E(experienceMode()==='data'&&['Overview','Spending'].includes(ui.page)?'Data Explorer':experienceMode()==='household'&&ui.page==='Overview'?'Household check-in':experienceMode()==='essential'&&ui.page==='Overview'?'Your money, at a glance':experienceMode()==='essential'&&ui.page==='Plan'?'Your goals & plan':titleMap[ui.page])+'</h1><p>'+E(experienceMode()==='household'&&ui.page==='Overview'?'':experienceMode()==='essential'&&ui.page==='Overview'?'Today’s financial picture, based on your selected period.':subtitles[ui.page])+'</p></div><div class="top-controls">'+(showPeriod?'<label class="as-of-compact">As of month<select aria-label="As of month" data-field="asOf">'+options(months.map(m=>[m,monthLabel(m)]),ui.asOf)+'</select></label><label>Reporting period<select aria-label="Reporting period" data-field="period">'+options(Object.entries(periodNames),ui.period)+'</select></label>':'')+controls+(showPeriod&&(ui.crossMonth||ui.crossRange)?'<button class="small focus-chip" data-act="clear-month">Clear '+E(ui.crossRange?bucketLabel(ui.crossRange):monthLabel(ui.crossMonth))+' focus ×</button>':'')+'</div>'+(showPeriod?reportDateStrip(months):'')}
+function renderHeader(){
+ const months=reportingMonths(),showPeriod=!['Imports','Settings'].includes(ui.page)&&!cloud.restoring;
+ $('top').innerHTML=displayBar()+'<div class="page-heading"><h1>'+E(experienceMode()==='data'&&['Overview','Spending'].includes(ui.page)?'Data Explorer':experienceMode()==='household'&&ui.page==='Overview'?'Household check-in':experienceMode()==='essential'&&ui.page==='Overview'?'Your money, at a glance':experienceMode()==='essential'&&ui.page==='Plan'?'Your goals & plan':titleMap[ui.page])+'</h1><p>'+E(experienceMode()==='household'&&ui.page==='Overview'?'':experienceMode()==='essential'&&ui.page==='Overview'?'Today’s financial picture, based on your selected period.':subtitles[ui.page])+'</p></div>';
+ const filters=$('report-filters');filters.hidden=!showPeriod;
+ filters.innerHTML=showPeriod?reportDateStrip(months)+'<div class="top-controls report-period-controls"><label class="as-of-compact">As of month<select aria-label="As of month" data-field="asOf">'+options(months.map(m=>[m,monthLabel(m)]),ui.asOf)+'</select></label><label>Reporting period<select aria-label="Reporting period" data-field="period">'+options(Object.entries(periodNames),ui.period)+'</select></label></div>'+((ui.crossMonth||ui.crossRange)?'<button class="small focus-chip" data-act="clear-month">Clear '+E(ui.crossRange?bucketLabel(ui.crossRange):monthLabel(ui.crossMonth))+' focus ×</button>':''):'';
+ updateStatus();
+}
+
 function card(head,body,detail=''){return '<section class="card"><div class="card-head"><div><h2>'+head+'</h2>'+(detail?'<p>'+detail+'</p>':'')+'</div></div>'+body+'</section>'}
 function kpi(label,value,detail='',klass=''){return '<div class="card kpi"><div class="label">'+label+'</div><div class="value '+klass+'">'+value+'</div><div class="detail">'+detail+'</div></div>'}
 function field(label,key,value,type='number',attrs=''){return '<label>'+label+'<input data-field="'+E(key)+'" type="'+type+'" value="'+E(value)+'" '+attrs+'></label>'}
@@ -1943,7 +1977,7 @@ function plan(){
  card('Plan assumptions',scenarioButtons()+benchmark+(!valid?'<p class="negative fine">Choose a valid completed reference range; using the preset until then.</p>':'')+'<p class="fine muted">'+E(scenarioBasis(p))+'</p>'+(p.comparable?'<div class="benchmark-stats"><span>Healthy average <b>'+fmt(p.earlier)+'</b></span><span>Adjusted healthy <b>'+fmt(p.adjustedEarlier)+'</b></span><span>Protected change <b>'+fmt(p.protectedChange)+'/mo</b></span><span>Historical gap <b>'+fmt(p.historicalGap)+'/mo</b></span></div>':'')+'<details class="field-group"><summary>How the benchmark works</summary><p class="source">Recent spending is the average of observed completed months in the as-of year after the healthy reference period. If none exist, the current observed completed months are displayed for budgeting without a comparative estimate. The latest incomplete month is excluded. Earlier protected costs are replaced with forward commitments. Steady recovers 40%, Motivated 85%, and Aggressive 100% of the modeled gap, allocated to reviewable categories above their healthy baseline. Income-based fitting can suggest further reductions to flexible spending; custom targets and protected commitments take precedence.</p></details>')+'</div>'+
  '<div class="section"><div class="seg plan-tabs" aria-label="Plan detail">'+tabs.map(([key,label])=>'<button class="'+(view===key?'active':'')+'" aria-pressed="'+(view===key)+'" data-act="plan-view" data-value="'+key+'">'+label+'</button>').join('')+'</div>'+panel+'</div>';
 }
-function goalToday(){if(demo)return '2026-12-29';const now=new Date();return now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0')}
+function goalToday(){if(demo)return DemoFinance.snapshotDate;const now=new Date();return now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0')}
 function goalDate(d){return d?new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}).format(new Date(d+'T00:00:00Z')):'—'}
 function goalDelta(v){return v===null?'—':(v>0?'+':'')+exact(Math.round(v*100))}
 function goalsList(detailed=false){return data.goals.map(g=>{
@@ -2139,7 +2173,7 @@ function analyticsOverview(){const v=overviewValues();const widgets={
  return (!v.rows.length?noData():'')+coverageBanner()+dashboardLayout('analytics',widgets)}
 function analyticsPage(){
  const widgets={trends:()=>analyticsTrendPanel(),ratios:()=>card('Financial health checks',financeRatios())},order=dashboardOrder('analytics').filter(w=>w.enabled&&widgets[w.id]);
- return coverageBanner()+(order.length?'<div class="analytics-detail-dashboard">'+order.map(w=>'<div class="dashboard-widget widget-'+w.id+'" data-widget="'+w.id+'">'+widgets[w.id]()+'</div>').join('')+'</div>':card('Analytics','<p class="muted">Trend and financial health sections are hidden in your display settings.</p><button data-act="nav" data-value="Settings">Customize dashboard</button>'));
+ return coverageBanner()+(order.length?'<div class="analytics-detail-dashboard">'+order.map(w=>'<div class="dashboard-widget widget-'+w.id+'" data-widget="'+w.id+'">'+widgets[w.id]()+'</div>').join('')+'</div>':card('Deeper Analytics','<p class="muted">Trend and financial health sections are hidden in your display settings.</p><button data-act="nav" data-value="Settings">Customize dashboard</button>'));
 }
 function compactCashPeriod(){
  const keys=activeKeys(),end=keys.at(-1);
@@ -2351,7 +2385,7 @@ const views={Overview:overview,Spending:spending,Plan:plan,Housing:housing,Trans
 function fitMobileSelects(){
  if(typeof innerWidth!=='number'||typeof document.querySelectorAll!=='function'||typeof document.createElement!=='function')return;
  const measure=document.createElement('canvas').getContext('2d');if(!measure)return;
- const selects=document.querySelectorAll('#top select,#view select,#dialog select');
+ const selects=document.querySelectorAll('#top select,#report-filters select,#view select,#dialog select');
  for(const select of selects){
   const label=select.closest('label'),chosen=select.selectedOptions?.[0]?.textContent;if(!chosen||!select.clientWidth)continue;
   const style=getComputedStyle(select);let size=innerWidth<=720?14:Math.min(14,parseFloat(style.fontSize)||12);
@@ -2361,6 +2395,11 @@ function fitMobileSelects(){
   while(size>10&&widthAt(size)>available())size--;
   select.style.fontSize=size+'px';
  }
+}
+function updateStickyOffsets(){
+ const nav=$('mobile-menu-toggle')?.closest?.('.mobile-household'),filters=$('report-filters'),root=document.documentElement;
+ if(nav?.getBoundingClientRect)root.style.setProperty('--mobile-nav-height',Math.ceil(nav.getBoundingClientRect().height)+'px');
+ if(filters?.getBoundingClientRect)root.style.setProperty('--report-toolbar-height',Math.ceil(filters.getBoundingClientRect().height)+'px');
 }
 function controlAnchor(control){
  if(!control?.getBoundingClientRect||typeof window.scrollY!=='number')return null;
@@ -2391,7 +2430,7 @@ function selectDriverView(value,button){
   for(const section of sections)section.dataset.active=String(section.dataset.driver===value);
  }else render(button);
 }
-function render(control){const anchor=controlAnchor(control);hideTooltip();applyAppearance();nav();renderHeader();if(cloud.restoring){$('view').innerHTML='<section class="card"><h2>Opening your household</h2><p class="muted" role="status">Restoring your saved sign-in…</p></section>';return}$('view').innerHTML=(demo?'<div class="notice demo-banner"><strong>Demo workspace</strong> · Fictional sample data. <a href="./">Open private app</a></div>':'')+experienceView();const f=$('side-foot');if(f)f.innerHTML=demo?'Synthetic sample data':cloud.session?'Private cloud workspace<br>'+E(cloudStatus()):'Private local workspace<br>Data stays in this browser.<br>Back up regularly.';if(ui.page==='Settings')showAppearancePreview();fitMobileSelects();restoreControlAnchor(anchor);}
+function render(control){const anchor=controlAnchor(control);hideTooltip();applyAppearance();nav();renderHeader();if(cloud.restoring){$('view').innerHTML='<section class="card"><h2>Opening your household</h2><p class="muted" role="status">Restoring your saved sign-in…</p></section>';return}$('view').innerHTML=(demo?'<div class="notice demo-banner"><strong>Demo workspace</strong> · Fictional sample data. <a href="./">Open private app</a></div>':'')+experienceView();const f=$('side-foot');if(f)f.innerHTML=demo?'Synthetic sample data':cloud.session?'Private cloud workspace<br><span id="cloud-status">'+E(cloudStatus())+'</span>':'Private local workspace<br>Data stays in this browser.<br>Back up regularly.';if(ui.page==='Settings')showAppearancePreview();fitMobileSelects();updateStickyOffsets();restoreControlAnchor(anchor);}
 function modal(html){let d=$('dialog');d.innerHTML=html;if(!d.open)d.showModal();fitMobileSelects()}function closeDialog(){$('dialog').close()}
 function modalHead(title){return '<div class="card-head"><h2>'+E(title)+'</h2><button data-act="close" class="small">Close</button></div>'}
 function editTx(id){let t=data.rows.find(t=>t.id===id);if(!t)return;let cats=[...new Set(data.rows.map(x=>x.category))].sort(),subs=[...new Set(data.rows.filter(x=>x.category===t.category).map(x=>x.sub))].sort();modal(modalHead('Edit transaction')+'<p><strong>'+E(t.merchant)+'</strong> · '+exact(t.amount)+'</p><p class="fine muted">'+E(t.date)+' · '+E(t.source)+'</p>'+sourceDetail(t)+'<form id="tx-form" data-id="'+E(id)+'"><div class="fields two field-group"><label>Merchant<input name="merchant" value="'+E(t.merchant)+'" required></label><label>Category<input name="category" list="cats" value="'+E(t.category)+'" required><datalist id="cats">'+cats.map(c=>'<option value="'+E(c)+'"></option>').join('')+'</datalist></label><label>Subcategory<input name="sub" list="subs" value="'+E(t.sub)+'" required><datalist id="subs">'+subs.map(c=>'<option value="'+E(c)+'"></option>').join('')+'</datalist></label><label>Budget month<input name="budget" type="month" value="'+E(t.budget)+'" required></label><label>Flow<select name="flow">'+options(['Expense','Refund','Income','Transfer','Statement credit','Unclassified inflow'],t.flow)+'</select></label><label>Spending type<select name="kind">'+options([...new Set([t.kind,'Fixed','Flexible','Flexible essential','Periodic','Financial cost','Non-spending','Mixed','Unknown'])],t.kind)+'</select></label><label class="full">Note<input name="note" value="'+E(t.note)+'"></label><label class="check"><input name="review" type="checkbox" '+(t.review?'checked':'')+'> Needs review</label></div><div class="actions"><button type="button" data-act="close">Cancel</button><button class="primary" type="submit">Save changes</button></div></form>')}
