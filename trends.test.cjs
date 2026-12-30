@@ -23,3 +23,7 @@ const mixed=M.chartDomain([-30,10],'auto');assert.ok(mixed[0]<-30&&mixed[1]>10);
 const constant=M.chartDomain([.055,.055],'auto',{kind:'rate'});assert.ok(constant[0]<.055&&constant[1]>.055);
 for(const scale of ['auto','zero']){const d=M.chartDomain([null,NaN],'auto',{kind:'rate'});assert.ok(d[1]>d[0]);}
 console.log('PASS: zero and auto axis bounds, negative values, constant series and missing observations');
+const months=['2026-01','2026-02','2026-03','2026-04'],observed=new Map(months.map((k,i)=>[k,{value:[100,null,-30,50][i]}]));
+assert.deepEqual(M.bucketCumulativeValues(months.map(k=>({keys:[k]})),observed),[100,null,70,120]);
+assert.deepEqual(M.bucketCumulativeValues([{keys:months.slice(0,3)},{keys:months.slice(3)}],observed),[null,120]);
+console.log('PASS: cumulative cash flow preserves gaps and aggregates recorded values across calendar buckets');

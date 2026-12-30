@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict'),M=require('./model');
+const tx=(merchant,category,sub,flow,amount,budget='2026-01')=>({merchant,category,sub,flow,amount,budget,kind:'Flexible'});
+const rows=[tx('A','Dining','Cafe','Expense',-5000),tx('A','Dining','Cafe','Refund',1000),tx('a','Dining','Cafe','Expense',-1000),tx('B','Mixed retail','Cafe','Expense',-3000),tx('C','Mixed retail','Other','Expense',-2000),tx('D','Mixed retail','Other','Refund',1000),tx('A','Transfer','Payment','Transfer',-100000),tx('B','Mixed retail','Cafe','Expense',-50000,'2025-01')];
+const ctx={keys:['2026-01'],asOf:'2026-01'};
+let p=M.paretoAnalysis(rows,ctx);
+assert.equal(p.total,10000);assert.equal(p.net,9000);assert.equal(p.excludedCount,1);assert.equal(p.excludedNet,-1000);assert.deepEqual(p.items.map(x=>x.amount),[5000,3000,2000]);assert.equal(p.cutoffCount,2);assert.equal(p.cutoffShare,.8);assert.equal(M.paretoAnalysis(rows,{...ctx,cutoff:81}).cutoffCount,3);
+p=M.paretoAnalysis(rows,{...ctx,metric:'count'});assert.equal(p.total,4);assert.deepEqual(p.items.map(x=>x.amount),[2,1,1]);
+p=M.paretoAnalysis(rows,{...ctx,merchantGroups:[{id:'group',name:'A and B',keys:['a','b']}]});assert.equal(p.cutoffCount,1);assert.equal(p.items[0].name,'A and B');assert.equal(p.items[0].amount,8000);assert.equal(p.items[0].identities.length,2);
+p=M.paretoAnalysis(rows,{...ctx,dimension:'subcategory'});assert.equal(p.items.filter(x=>x.name==='Cafe').length,2);assert.equal(p.total,9000);
+assert.equal(M.paretoAnalysis(rows,{keys:[],cutoff:100}).total,0);
+console.log('PASS: Pareto net refunds, transfers, period, aliases, threshold, count, custom group, distinct subcategory, empty case');

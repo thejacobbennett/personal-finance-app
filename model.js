@@ -231,6 +231,24 @@ function merchantAnalysis(rows,{asOf,keys=[],priorKeys=[],earlierKeys=[],recentK
  return {merchants,priorComparable,benchmarkComparable,currentCutoff:priorComparable?currentCutoff:null,priorCutoff:priorComparable?priorCutoff:null,priorKeys}
 }
 
+// Rank positive groups so the cumulative share is monotone and reaches 100%.
+function paretoAnalysis(rows,{keys=[],asOf,dimension='merchant',metric='spend',cutoff=80,scope='all',settings={},merchantGroups=[]}={}){
+ const observed=rows.filter(t=>!asOf||t.budget<=asOf),period=new Set(keys),eligible=scope==='reviewable'?merchantReviewableKeys(observed,settings):null,aliases=new Map(),groups=new Map();
+ for(const g of Array.isArray(merchantGroups)?merchantGroups:[])if(g&&typeof g.name==='string'&&g.name.trim()&&Array.isArray(g.keys))for(const k of g.keys)if(typeof k==='string'&&!aliases.has(k))aliases.set(k,{id:String(g.id||g.name),name:g.name.trim()});
+ for(const t of observed){
+  if(!period.has(t.budget)||!['Expense','Refund'].includes(t.flow))continue;
+  const pkey=protectionKey(t.category,t.sub);if(eligible&&!eligible.has(pkey))continue;
+  const identity=merchantIdentity(t),alias=aliases.get(identity.key),category=t.category||'',sub=t.sub||'';
+  const key=dimension==='category'?'category:'+category:dimension==='subcategory'?'subcategory:'+JSON.stringify([category,sub]):alias?'group:'+alias.id:'merchant:'+identity.key;
+  let g=groups.get(key);if(!g)groups.set(key,g={key,name:dimension==='category'?(category||'Uncategorized'):dimension==='subcategory'?(sub||'Unassigned subcategory'):(alias?.name||identity.name),category:dimension!=='merchant'?category:null,sub:dimension==='subcategory'?sub:null,customGroup:dimension==='merchant'&&Boolean(alias),identities:new Set(),allowedKeys:new Set(),net:0,purchases:0});
+  g.net+=spend(t);if(t.flow==='Expense'&&spend(t)>0)g.purchases++;g.identities.add(identity.key);g.allowedKeys.add(pkey);
+ }
+ const all=[...groups.values()].map(g=>({...g,identities:[...g.identities],allowedKeys:[...g.allowedKeys],amount:metric==='count'?g.purchases:g.net})),ranked=all.filter(g=>g.amount>0).sort((a,b)=>b.amount-a.amount||a.name.localeCompare(b.name)||a.key.localeCompare(b.key)),excluded=all.filter(g=>g.amount<=0),total=sum(ranked,g=>g.amount),net=sum(all,g=>g.net),threshold=Math.max(1,Math.min(100,Math.round(Number(cutoff)||80)));
+ let running=0,cutoffCount=0;
+ const items=ranked.map((g,i)=>{if(total&&running*100<total*threshold)cutoffCount=i+1;running+=g.amount;return {...g,rank:i+1,share:g.amount/total,cumulative:running,cumulativeShare:running/total}});
+ return {items:items.map(g=>({...g,priority:g.rank<=cutoffCount})),threshold,cutoffCount,cutoffAmount:cutoffCount?items[cutoffCount-1].cumulative:0,cutoffShare:cutoffCount?items[cutoffCount-1].cumulativeShare:0,total,net,excludedCount:excluded.length,excludedNet:sum(excluded,g=>g.net)};
+}
+
 // Recurring discretionary purchases independent of benchmark changes.
 // The completed-period month denominator includes months with no purchases.
 // Limit drill membership to reviewable, consistently flexible subcategories;
@@ -292,6 +310,13 @@ function bucketSeries(buckets,monthly,kind='flow'){
  }
  return {values,numerators,denominators};
 }
+// Accumulate recorded monthly values independently of display grouping.
+function bucketCumulativeValues(buckets,monthly){
+ let running=0;
+ return buckets.map(b=>{let observed=0;for(const k of b.keys){const v=monthly.get(k)?.value;if(finite(v)){running+=v;observed++}}
+  return observed&&observed===b.keys.length?running:null;
+ });
+}
 function bucketComparisonValues(buckets,monthly,basis,customStart,customEnd,kind='flow'){
  return buckets.map(b=>{const refs=basis==='priorMonth'?b.keys.map(k=>shiftMonth(k,-b.unit)):basis==='yearAgo'?b.keys.map(k=>shiftMonth(k,-12)):comparisonKeys(b.start,basis,customStart,customEnd),v=aggregateMonthly(refs,monthly,kind);return finite(v)&&kind!=='ratio'?v*b.keys.length:v});
 }
@@ -319,5 +344,5 @@ function expenseProjectionValues(keys,values,buckets,mode='level',actual=[]){
 function seriesExtrema(values){const valid=values.map((v,i)=>({v,i})).filter(x=>finite(x.v));if(valid.length<2)return {high:-1,low:-1};let high=valid[0],low=valid[0];for(const x of valid){if(x.v>high.v)high=x;if(x.v<low.v)low=x}return high.v===low.v?{high:-1,low:-1}:{high:high.i,low:low.i}}
 function compareSeries(values,references,relative=false){return values.map((v,i)=>Number.isFinite(v)&&Number.isFinite(references[i])&&(!relative||references[i]>0)?relative?(v-references[i])/references[i]:v-references[i]:null)}
 
-return {expenseTrendProjection,expenseProjectionValues,shiftMonth,monthRange,periodKeys,priorPeriodKeys,monthlyStats,periodSummary,comparisonKeys,comparisonValues,rollingMonthlyValues,trendHistoryKeys,cadenceMonths,calendarBuckets,bucketSeries,bucketComparisonValues,bucketRollingValues,seriesExtrema,compareSeries,householdPlan,balancePlan,merchantIdentity,merchantAnalysis,recurringDiscretionaryMerchants,protectionKey,trendValues,chartDomain,C,money,exact,month,norm,date,goalHistory,recordGoalBalance,goalProgress,spend,inc,regular,sum,csv,fingerprint,parseImport,isCapitalOneSavings,parseCapitalOneSavings,savingsBalanceHistory,mergeSavingsHistory,merge,metrics,group,payment,growth,monthsTo,forecast};
+return {expenseTrendProjection,expenseProjectionValues,shiftMonth,monthRange,periodKeys,priorPeriodKeys,monthlyStats,periodSummary,comparisonKeys,comparisonValues,rollingMonthlyValues,trendHistoryKeys,cadenceMonths,calendarBuckets,bucketSeries,bucketCumulativeValues,bucketComparisonValues,bucketRollingValues,seriesExtrema,compareSeries,householdPlan,balancePlan,merchantIdentity,merchantAnalysis,paretoAnalysis,recurringDiscretionaryMerchants,protectionKey,trendValues,chartDomain,C,money,exact,month,norm,date,goalHistory,recordGoalBalance,goalProgress,spend,inc,regular,sum,csv,fingerprint,parseImport,isCapitalOneSavings,parseCapitalOneSavings,savingsBalanceHistory,mergeSavingsHistory,merge,metrics,group,payment,growth,monthsTo,forecast};
 })(); if(typeof module!=='undefined')module.exports=Model;
