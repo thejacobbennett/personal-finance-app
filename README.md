@@ -17,6 +17,12 @@ One shared ledger, one set of category assignments, one set of financial calcula
 
 Use the **Experience** selector at the top of any page. Existing households default to Legacy until a mode is selected; new workspaces and the fictional demo default to Essential. Use **Settings → Your experience** to set different desktop and phone defaults, choose light/dark/system color mode, and hide or reorder Essential and Analytics dashboard sections. Presentation preferences are browser-local, independent of shared household settings. A household member changing a view does not change any shared transactions, goals or targets.
 
+### Mobile navigation and spending drivers
+
+On a phone, open the persistent top-left navigation menu to access every page. Essential uses a compact money-in, money-spent and cash-margin summary rather than a large hero card.
+
+**What’s driving the increase** separates three views: merchant-level increases versus the configured healthy benchmark, recent category spending versus current plan targets, and recurring discretionary merchants (purchases in at least two completed months, ranked by net monthly spending). Desktop displays these side by side; mobile uses a compact three-way selector. The recurring analysis excludes protected and essential categories and inconsistent flexible classifications. Each listed merchant and category opens the corresponding transactions. Merchant totals and category overruns overlap and should not be added as savings.
+
 ### Plan within your income
 
 The Plan page in every experience includes expected monthly take-home income, desired monthly cash margin, spending ceiling, suggested expenses and projected cash left after expenses. The default income estimate averages regular recorded income over completed observed months in the as-of year (excluding bonus and extra-payroll categories); override it if your pay changes. The cash margin aim defaults to the Growth savings target and can be overridden independently for that year. The default income-fit option adds budget cuts only within explicitly flexible, non-essential and non-customized category capacity. It preserves protected commitments, raises an affordability or savings-goal shortfall warning if the ceiling cannot be met, and can be switched off to compare against the historical-restore scenario alone. Changing plan assumptions updates the modeled targets, forecasts and target tracking; it does not change historical transactions.

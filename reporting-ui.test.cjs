@@ -48,7 +48,7 @@ click('nav','Overview');has('health-symbol');has('health-status-text');assert.ok
 console.log('PASS: icon-led health cards, monthly ratio reload default, category and subcategory views share selection and preserve hierarchy filters');
 
 if(!process.env.PRIVATE_LEDGER_PATH){
- click('nav','Overview');has('Where spending adds up');click('merchant-open','spend');has('Merchant analysis');has('Merchant trends');has('Fixture 1');assert.ok(!v().includes('>Fixture 4</button>'),'protected rent omitted from reviewable scope');
+ click('nav','Overview');has('What’s driving the increase');click('merchant-open','spend');has('Merchant analysis');has('Merchant trends');has('Fixture 1');assert.ok(!v().includes('>Fixture 4</button>'),'protected rent omitted from reviewable scope');
  change('merchantScope','all');has('>Fixture 4</button>');change('merchantScope','reviewable');change('merchantSearch','Fixture 1');has('>Fixture 1</button>');assert.ok(!v().includes('>Fixture 2</button>'));
  click('merchant-trend','fixture 1');has('Monthly amount: Fixture 1');assert.ok(/value="auto" selected/.test(axis('merchant')));
  const merchantFilter={flow:'spending',merchantKey:'fixture 1',merchantLabel:'Fixture 1',merchantKeys:[M.protectionKey('Food at home','Groceries')],startMonth:'2026-01',endMonth:'2026-06',periodLabel:'Jan–Jun 2026'};

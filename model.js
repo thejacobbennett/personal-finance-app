@@ -119,10 +119,12 @@ function householdPlan(rows,year,style='Motivated',benchmark=6,desiredContributi
 
 }
 
+// Conservative category exclusions shared by income fitting and discretionary reviews.
+const essentialCategories=new Set(['Food at home','Health & wellness','Transportation','Housing & bills','Kids & education','Giving','Debt payments','Financial costs','Needs review']);
 // Apply an income ceiling without silently changing custom targets or cutting protected/essential costs.
 function balancePlan(h,{income=null,savingsGoal=0,fit=true,overrides={}}={}){
  const known=Number.isFinite(income)&&income>=0,mi=known?Math.round(income):0,goal=Math.max(0,Math.round(savingsGoal)||0),ceiling=known?Math.max(0,mi-goal):null;
- const essentialCategories=new Set(['Food at home','Health & wellness','Transportation','Housing & bills','Kids & education','Giving','Debt payments','Financial costs','Needs review']);
+ 
  const list=h.list.map(g=>{
   const custom=Object.prototype.hasOwnProperty.call(overrides,g.name)&&Number.isFinite(overrides[g.name]),chosen=Math.max(Math.ceil(g.fixed),Math.round(custom?overrides[g.name]:g.target));
   // Only explicitly flexible recent purchases in reviewable categories are candidates for extra cuts.
@@ -172,6 +174,24 @@ function merchantAnalysis(rows,{asOf,keys=[],priorKeys=[],earlierKeys=[],recentK
  }
  const merchants=[...out.values()].map(g=>{const [now,prior,earlier,recent]=g.periods,healthy=benchmarkComparable?earlier.net/earlierKeys.length:null,latest=benchmarkComparable?recent.net/recentKeys.length:null;return {key:g.key,name:g.name,allowedKeys:[...g.allowedKeys],categories:[...g.categories].sort((a,b)=>b[1]-a[1]).map(x=>x[0]),total:now.net,purchases:now.count,average:now.count?now.gross/now.count:null,prior:priorComparable?prior.net:null,priorChange:priorComparable?now.net-prior.net:null,healthy,recent:latest,gap:benchmarkComparable?latest-healthy:null,hasPeriod:now.net!==0||now.count>0,healthyPurchases:benchmarkComparable?earlier.count/earlierKeys.length:null,recentPurchases:benchmarkComparable?recent.count/recentKeys.length:null,hasBenchmark:earlier.net!==0||recent.net!==0||earlier.count>0||recent.count>0}}).filter(g=>g.hasPeriod||g.hasBenchmark||g.prior!==null&&g.prior!==0).sort((a,b)=>b.total-a.total||a.name.localeCompare(b.name));
  return {merchants,priorComparable,benchmarkComparable,currentCutoff:priorComparable?currentCutoff:null,priorCutoff:priorComparable?priorCutoff:null,priorKeys}
+}
+
+// Recurring discretionary purchases independent of benchmark changes.
+// The completed-period month denominator includes months with no purchases.
+// Limit drill membership to reviewable, consistently flexible subcategories;
+// net refunds, exclude transfers, and require purchases in at least two distinct months.
+function recurringDiscretionaryMerchants(rows,{keys=[],asOf,settings={}}={}){
+ const monthKeys=[...new Set(keys)].sort(),period=new Set(monthKeys),observed=rows.filter(t=>!asOf||t.budget<=asOf),eligible=merchantReviewableKeys(observed,settings),kinds=new Map();
+ const activity=observed.filter(t=>period.has(t.budget)&&['Expense','Refund'].includes(t.flow));
+ for(const t of activity){const k=protectionKey(t.category,t.sub);kinds.set(k,(kinds.get(k)??true)&&norm(t.kind)==='flexible'&&!essentialCategories.has(t.category))}
+ const groups=new Map();
+ for(const t of activity){
+  const k=protectionKey(t.category,t.sub);if(!eligible.has(k)||!kinds.get(k))continue;
+  const {key,name}=merchantIdentity(t);let g=groups.get(key);if(!g)groups.set(key,g={key,name,total:0,purchases:0,gross:0,active:new Set(),allowedKeys:new Set(),categories:new Set()});
+  const v=spend(t);g.total+=v;g.allowedKeys.add(k);g.categories.add(t.category);
+  if(t.flow==='Expense'&&v>0){g.purchases++;g.gross+=v;g.active.add(t.budget)}
+ }
+ return [...groups.values()].filter(g=>g.total>0&&g.active.size>=2).map(g=>({key:g.key,name:g.name,total:g.total,monthly:g.total/monthKeys.length,purchases:g.purchases,purchasesPerMonth:g.purchases/monthKeys.length,activeMonths:g.active.size,average:g.gross/g.purchases,allowedKeys:[...g.allowedKeys],categories:[...g.categories]})).sort((a,b)=>b.monthly-a.monthly||b.purchases-a.purchases||a.name.localeCompare(b.name));
 }
 
 // Calendar-aware periods across year boundaries; no estimates for absent observations.
@@ -244,5 +264,5 @@ function expenseProjectionValues(keys,values,buckets,mode='level',actual=[]){
 function seriesExtrema(values){const valid=values.map((v,i)=>({v,i})).filter(x=>finite(x.v));if(valid.length<2)return {high:-1,low:-1};let high=valid[0],low=valid[0];for(const x of valid){if(x.v>high.v)high=x;if(x.v<low.v)low=x}return high.v===low.v?{high:-1,low:-1}:{high:high.i,low:low.i}}
 function compareSeries(values,references,relative=false){return values.map((v,i)=>Number.isFinite(v)&&Number.isFinite(references[i])&&(!relative||references[i]>0)?relative?(v-references[i])/references[i]:v-references[i]:null)}
 
-return {expenseTrendProjection,expenseProjectionValues,shiftMonth,monthRange,periodKeys,priorPeriodKeys,monthlyStats,periodSummary,comparisonKeys,comparisonValues,rollingMonthlyValues,trendHistoryKeys,cadenceMonths,calendarBuckets,bucketSeries,bucketComparisonValues,bucketRollingValues,seriesExtrema,compareSeries,householdPlan,balancePlan,merchantIdentity,merchantAnalysis,protectionKey,trendValues,chartDomain,C,money,exact,month,norm,date,spend,inc,regular,sum,csv,fingerprint,parseImport,merge,metrics,group,payment,growth,monthsTo,forecast};
+return {expenseTrendProjection,expenseProjectionValues,shiftMonth,monthRange,periodKeys,priorPeriodKeys,monthlyStats,periodSummary,comparisonKeys,comparisonValues,rollingMonthlyValues,trendHistoryKeys,cadenceMonths,calendarBuckets,bucketSeries,bucketComparisonValues,bucketRollingValues,seriesExtrema,compareSeries,householdPlan,balancePlan,merchantIdentity,merchantAnalysis,recurringDiscretionaryMerchants,protectionKey,trendValues,chartDomain,C,money,exact,month,norm,date,spend,inc,regular,sum,csv,fingerprint,parseImport,merge,metrics,group,payment,growth,monthsTo,forecast};
 })(); if(typeof module!=='undefined')module.exports=Model;

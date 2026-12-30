@@ -35,3 +35,23 @@ assert.equal(leap.priorCutoff,'2023-02-28');assert.equal(leap.merchants[0].prior
 assert.equal(M.merchantAnalysis(rows,{...opts,priorKeys:['2024-07','2024-08']}).priorComparable,false);
 assert.equal(M.merchantAnalysis(rows,{...opts,earlierKeys:[]}).merchants.find(g=>g.key==='chick-fil-a').gap,null);
 console.log('PASS: merchant aliases, cross-account totals, net refunds, purchase frequency, healthy benchmark, protected scope, category focus, as-of and missing/partial comparison coverage');
+
+// Habit rankings are independent of the healthy-vs-recent change, and only
+// count completed, intentionally selected months and eligible flexible purchases.
+const habitRows=[...rows,
+ tx('2026-07','Steady Cafe',-10000,'Dining','Coffee'),
+ tx('2026-08','Steady Cafe',-10000,'Dining','Coffee'),
+ tx('2026-07','One-off Shop',-90000,'Shopping','Gifts'),
+ tx('2026-07','Steady Cafe',-30000,'Food at home','Groceries','Expense','Flexible essential'),
+ tx('2026-08','Steady Cafe',-30000,'Food at home','Groceries','Expense','Flexible essential'),
+ tx('2026-07','Mixed Store',-8000,'Shopping','Mixed'),
+ tx('2026-08','Mixed Store',-8000,'Shopping','Mixed','Expense','Mixed'),
+ tx('2026-07','Protected Cafe',-4000,'Dining','Protected'),
+ tx('2026-08','Protected Cafe',-4000,'Dining','Protected')
+];
+const habitOpts={keys:['2026-07','2026-08'],asOf:'2026-09',settings:{[M.protectionKey('Dining','Protected')]:{mode:'protected'}}},habits=M.recurringDiscretionaryMerchants(habitRows,habitOpts),steady=habits[0],chick=habits.find(g=>g.key==='chick-fil-a');
+assert.equal(steady.name,'Steady Cafe');assert.equal(steady.monthly,10000);assert.equal(steady.purchasesPerMonth,1);assert.equal(steady.activeMonths,2);
+assert.deepEqual(steady.allowedKeys,[M.protectionKey('Dining','Coffee')]);assert.equal(chick.monthly,3500);assert.equal(chick.average,2500);
+assert.equal(habits.length,2);assert.ok(!habits.some(g=>g.name==='One-off Shop'||g.name==='Mixed Store'||g.name==='Protected Cafe'));
+assert.equal(M.recurringDiscretionaryMerchants(habitRows,{...habitOpts,keys:['2026-07']}).length,0);
+console.log('PASS: recurring discretionary rankings, stable spending, net refunds, aliases, repeated months, mixed and protected exclusions, exact drill membership');
