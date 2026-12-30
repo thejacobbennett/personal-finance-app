@@ -184,3 +184,19 @@ anchored.document.activeElement=oldControl;anchored.ctx.window.scrollY=900;ancho
 anchored.events.click({target:{closest:()=>oldControl}});
 assert.equal(restoredY,850);assert.equal(refocused,true);
 console.log('PASS: calculation refresh restores slicer viewport position and keyboard focus');
+
+// Mobile summary keeps all matched-period math available behind one disclosure.
+const compact=boot({width:390}),compactHeader=()=>compact.v().match(/<section class="card essential-cash compact-cash cash-summary[\s\S]*?<\/section>/)?.[0]||'';
+assert.match(compactHeader(),/class="fine muted cash-mobile-period"[^>]*>YTD · Mar 2026<\/span>/);
+assert.match(compactHeader(),/<details class="cash-mobile-details"><summary>Prior YTD &amp; details<\/summary>/);
+let comparison=compactHeader().split('<div class="cash-mobile-detail-body">')[1];
+assert.match(comparison,/Money spent<\/span><span class="kpi-compare"><strong>\+\$60<\/strong>/);
+assert.match(comparison,/Spending \/ income<\/span><span class="kpi-compare"><strong>\+1\.0 pp<\/strong>/);
+assert.ok(comparison.includes('Smoothed spending / income'));assert.ok(!comparison.includes('Prior YTD:'));
+compact.events.toggle({target:{matches:s=>s==='.cash-mobile-details',open:true}});
+compact.change('period','MTD');assert.match(compactHeader(),/<details class="cash-mobile-details" open><summary>Same month last year &amp; details<\/summary>/);
+assert.match(compactHeader(),/class="fine muted cash-mobile-period"[^>]*>Mar 2026<\/span>/);
+compact.events.toggle({target:{matches:s=>s==='.cash-mobile-details',open:false}});
+compact.change('period','R12');assert.match(compactHeader(),/<details class="cash-mobile-details"><summary>Prior rolling 12 months &amp; details<\/summary>/);
+assert.ok(compactHeader().includes('Incomplete month coverage.'));assert.equal(JSON.parse(compact.store.get(LK)).rows.length,rows.length);
+console.log('PASS: compact mobile cash summary, original comparison values, period labels, disclosure persistence and coverage warning');

@@ -767,3 +767,43 @@ input[type=color]{height:42px;padding:5px;cursor:pointer}.settings-grid .actions
 
 /* The app restores the interaction anchor itself when updating a slicer. */
 html{overflow-anchor:none}
+
+/* Mobile cash summary: keep the equation and ratio in view; comparison
+   values, smoothing and methodology are one unobtrusive disclosure. */
+.cash-mobile-period,.cash-mobile-details,.cash-mobile-warning{display:none}
+@media(max-width:720px){
+ .cash-summary-analytics .cash-desktop-period,
+ .cash-summary-analytics .cash-equation-compare,
+ .cash-summary-analytics .cash-ratio-compare,
+ .cash-summary-analytics .cash-ratio-smoothed,
+ .cash-summary-analytics .essential-small{display:none}
+ .cash-summary-analytics .cash-mobile-period{display:inline;white-space:nowrap;flex-shrink:0;font-size:11px}
+ .cash-summary-analytics .essential-cash-heading{align-items:baseline}
+ .cash-summary-analytics .cash-equation{margin-top:13px;align-items:start;gap:5px}
+ .cash-summary-analytics .cash-equation-item{gap:5px}
+ .cash-summary-analytics .cash-equation-item>b{font-size:clamp(13px,4.25vw,20px);letter-spacing:-.45px}
+ .cash-summary-analytics .cash-operator{margin-top:15px}
+ .cash-summary-analytics .essential-meter{height:3px;margin:13px 0 7px}
+ .cash-summary-analytics .cash-ratio-row{margin-top:0;display:block}
+ .cash-summary-analytics .cash-ratio-main{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:nowrap}
+ .cash-summary-analytics .cash-ratio-main>span{font-weight:500;font-size:11px}
+ .cash-summary-analytics .cash-ratio-main>strong{font-size:15px}
+ .cash-summary-analytics .cash-mobile-warning{display:block;font-size:10px;margin:5px 0 0}
+ .cash-summary-analytics .cash-mobile-details{display:block;margin-top:9px;border-top:1px solid var(--line);padding:0}
+ .cash-summary-analytics .cash-mobile-details summary{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;font-size:11px;font-weight:600;color:var(--muted);list-style:none;padding:8px 0 1px}
+ .cash-summary-analytics .cash-mobile-details summary::-webkit-details-marker{display:none}
+ .cash-summary-analytics .cash-mobile-details summary::after{content:'';display:block;width:6px;height:6px;flex:none;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin-right:3px;margin-top:-3px}
+ .cash-summary-analytics .cash-mobile-details[open] summary::after{transform:rotate(225deg);margin-top:3px}
+ .cash-summary-analytics .cash-mobile-detail-body{padding-top:7px}
+ .cash-summary-analytics .cash-detail-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:11px;line-height:1.4;padding:4px 0;color:var(--muted)}
+ .cash-summary-analytics .cash-detail-row>span:first-child{min-width:0}
+ .cash-summary-analytics .cash-detail-row .kpi-compare{margin:0;border:0;padding:0;display:inline;font-size:inherit;text-align:right;min-width:0}
+ .cash-summary-analytics .cash-detail-row strong{color:var(--ink);font-weight:650;white-space:nowrap}
+ .cash-summary-analytics .cash-smoothed-detail{border-top:1px solid var(--line);margin-top:4px;padding-top:7px}
+ .cash-summary-analytics .cash-mobile-detail-body p{font-size:10px;margin-top:6px;line-height:1.4}
+}
+@media(max-width:350px){
+ .cash-summary-analytics .cash-equation{gap:3px}
+ .cash-summary-analytics .cash-equation-item>b{font-size:clamp(12px,4vw,14px)}
+ .cash-summary-analytics .cash-mobile-period{font-size:10px}
+}
