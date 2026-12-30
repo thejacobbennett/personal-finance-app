@@ -237,7 +237,7 @@ input[type=color]{height:42px;padding:5px;cursor:pointer}.settings-grid .actions
 .trend-card-head h2{margin:0}
 .trend-tabs{display:flex;gap:3px;padding:3px;border:1px solid var(--line);background:var(--bg);border-radius:10px;max-width:100%;min-width:0}
 .trend-tabs button{padding:8px 14px;background:transparent;border:1px solid transparent;color:var(--muted);border-radius:7px;min-width:0;white-space:normal}
-.trend-tabs button.active{background:var(--soft);border-color:var(--accent);color:var(--accent)}
+.trend-tabs button.active{background:#e1efe9;background:color-mix(in srgb,var(--accent) 17%,white);border-color:var(--accent);color:var(--accent)}
 .trend-content{min-width:0}
 .analytics-trends .chart.chart-fit svg{max-height:350px}
 @media(max-width:720px){.trend-card-head{gap:8px}.trend-tabs{width:100%;flex-wrap:nowrap}.trend-tabs button{flex:1;padding:8px 5px;font-size:11px;line-height:1.25}.analytics-trends .chart.chart-fit svg{max-height:none}}
@@ -339,8 +339,8 @@ input[type=color]{height:42px;padding:5px;cursor:pointer}.settings-grid .actions
 /* Accessible dark scheme applies equally to every mode, including legacy screens. */
 :root[data-scheme="dark"]{color-scheme:dark}
 :root[data-scheme="dark"] .sidebar{border-right:1px solid #ffffff14}
-:root[data-scheme="dark"] button:not(.primary):not(.health-card):not(.widget-switch):not(.legend-switch):not(.nav button):not(.mobile-nav button),:root[data-scheme="dark"] input,:root[data-scheme="dark"] select,:root[data-scheme="dark"] textarea{color:var(--ink);background-color:var(--panel);border-color:var(--line)}
-:root[data-scheme="dark"] button:not(.primary):not(.health-card):not(.nav button):not(.mobile-nav button):hover{background-color:var(--soft)}
+:root[data-scheme="dark"] button:not(.primary):not(.health-card):not(.widget-switch):not(.legend-switch):not(.nav button):not(.mobile-nav button):not(.trend-tabs button),:root[data-scheme="dark"] input,:root[data-scheme="dark"] select,:root[data-scheme="dark"] textarea{color:var(--ink);background-color:var(--panel);border-color:var(--line)}
+:root[data-scheme="dark"] button:not(.primary):not(.health-card):not(.nav button):not(.mobile-nav button):not(.trend-tabs button):hover{background-color:var(--soft)}
 :root[data-scheme="dark"] button.text-action,:root[data-scheme="dark"] button.focus-link,:root[data-scheme="dark"] .matrix-value:hover{color:var(--accent)}
 :root[data-scheme="dark"] button.active:not(.primary){background:var(--soft);color:var(--accent);border-color:var(--accent)}
 :root[data-scheme="dark"] .card,:root[data-scheme="dark"] .modal,:root[data-scheme="dark"] .chart-tooltip,:root[data-scheme="dark"] .mobile-nav{background:var(--panel);color:var(--ink);border-color:var(--line)}
@@ -562,7 +562,8 @@ input[type=color]{height:42px;padding:5px;cursor:pointer}.settings-grid .actions
 
 /* Keep the selected chart mode unmistakable in both color schemes. */
 :root[data-scheme="dark"] .trend-tabs button:not(.primary){background:transparent;border-color:transparent;color:var(--muted)}
-:root[data-scheme="dark"] .trend-tabs button.active:not(.primary){background:var(--soft);border-color:var(--accent);color:var(--accent)}
+:root[data-scheme="dark"] .trend-tabs button:not(.primary):not(.active):hover{background:var(--soft)}
+:root[data-scheme="dark"] .trend-tabs button.active:not(.primary){background:#496474;background:color-mix(in srgb,var(--accent) 40%,var(--panel));border-color:var(--accent);color:var(--ink)}
 </style></head><body>
 <div class="shell"><aside class="sidebar"><div class="brand"><span class="logo home-mark" aria-hidden="true"></span><div><strong id="brand-title">Household Finances</strong></div></div><nav class="nav" id="nav"></nav><div class="side-foot" id="side-foot">Private local workspace<br>Data stays in this browser.<br>Back up regularly.</div></aside><main class="main"><div class="mobile-household"><button class="mobile-menu-toggle" id="mobile-menu-toggle" data-act="mobile-menu" aria-label="Open navigation" aria-expanded="false" aria-controls="mobile-nav"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><span class="mobile-brand-icon home-mark" aria-hidden="true"></span><strong id="mobile-brand-title">Household Finances</strong><nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation" hidden></nav></div><header class="top" id="top"></header><div id="view"><div class="card"><h2>Opening your workspace…</h2><p class="muted">If this message remains, the application script could not start. Try reopening the downloaded HTML in Chrome or Edge.</p></div></div></main></div>
 <dialog class="modal" id="dialog"></dialog><div role="status" class="toast" id="toast"></div><div id="chart-tooltip" class="chart-tooltip" role="region" aria-label="Chart details" hidden></div><input hidden type="file" id="file" accept=".csv,.json"><script>/* Household Finance: calendar-aware, cents-based financial model. No network calls. */
