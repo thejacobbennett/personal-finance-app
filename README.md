@@ -19,7 +19,7 @@ Use the **Experience** selector at the top of any page. Existing households defa
 
 ### Mobile navigation and spending drivers
 
-In Analytics and Essential, the header displays income − spending = cash margin. Analytics adds the selected period’s matched prior-year comparisons beneath each amount, plus actual and smoothed spending-to-income ratios and the prior-period percentage-point change. The six-month grouped column chart is available in both experiences; click a month to focus the dashboard, with missing activity and incomplete latest months marked. Detailed cash-flow and ratio trend charts remain available separately.
+In Analytics and Essential, the header displays income − spending = cash margin. Analytics adds the selected period’s matched prior-year comparisons beneath each amount, plus actual and smoothed spending-to-income ratios and the prior-period percentage-point change. The six-month grouped column chart is available in both experiences; click a month to focus the dashboard, with missing activity and incomplete latest months marked. Analytics groups detailed cash-flow and spending-to-income ratio trends into one full-width chart. The top switch selects either view, keeping independent chart controls, legends, projections, and transaction drill-through. Analytics (Legacy) retains its separate chart layout.
 
 On a phone, open the persistent top-left navigation menu to access the seven core pages. Housing research has been moved to **Settings → Optional tools**; saved housing settings are retained. Essential uses a compact money-in, money-spent and cash-margin summary rather than a large hero card.
 

@@ -231,11 +231,16 @@ input[type=color]{height:42px;padding:5px;cursor:pointer}.settings-grid .actions
 .dashboard-widget{min-width:0;max-width:100%}
 .dashboard-widget>.card{height:100%}
 .experience-dashboard .widget-kpis,.experience-dashboard .widget-health,.experience-dashboard .widget-merchants{grid-column:1/-1}
-.analytics-dashboard>.widget-cash{grid-column:span 1}
-.analytics-dashboard>.widget-cash>.card{min-width:0}
-.analytics-dashboard .widget-cash .chart.chart-fit{max-height:330px}
-.analytics-dashboard .widget-cash .chart.chart-fit svg{max-height:330px}
-.analytics-dashboard .widget-ratio{grid-column:span 1}
+.analytics-dashboard>.widget-trends{grid-column:1/-1;min-width:0}
+.analytics-trends{min-width:0}
+.trend-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.trend-card-head h2{margin:0}
+.trend-tabs{display:flex;gap:3px;padding:3px;border:1px solid var(--line);background:var(--bg);border-radius:10px;max-width:100%;min-width:0}
+.trend-tabs button{padding:8px 14px;background:transparent;border:1px solid transparent;color:var(--muted);border-radius:7px;min-width:0;white-space:normal}
+.trend-tabs button.active{background:var(--soft);border-color:var(--accent);color:var(--accent)}
+.trend-content{min-width:0}
+.analytics-trends .chart.chart-fit svg{max-height:350px}
+@media(max-width:720px){.trend-card-head{gap:8px}.trend-tabs{width:100%;flex-wrap:nowrap}.trend-tabs button{flex:1;padding:8px 5px;font-size:11px;line-height:1.25}.analytics-trends .chart.chart-fit svg{max-height:none}}
 .essential-dashboard>.widget-cash{grid-column:1/-1}
 .essential-dashboard>.widget-health{grid-column:1/-1}
 .essential-dashboard>.widget-trend,.essential-dashboard>.widget-categories,.essential-dashboard>.widget-goals,.essential-dashboard>.widget-opportunities{min-height:0}
@@ -407,7 +412,6 @@ input[type=color]{height:42px;padding:5px;cursor:pointer}.settings-grid .actions
  .matrix-table .matrix-sub .matrix-label{padding-left:16px}
  .matrix-table .matrix-value{padding:6px 3px;min-height:28px}
  .category-mix,.widget-preference,.opportunity-row,.matrix-toolbar,.experience-bar{min-width:0;max-width:100%}
- :root[data-experience="analytics"] .widget-cash .chart.chart-fit{max-height:none}
 }
 .simple-target-total{display:grid;gap:5px;padding:13px;background:var(--soft);border-radius:12px}
 .simple-target-total>span,.simple-target-total>small{font-size:12px;color:var(--muted)}

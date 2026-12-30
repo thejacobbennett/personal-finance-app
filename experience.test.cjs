@@ -68,11 +68,37 @@ const cashHeader=()=>cashUi.v().match(/<section class="card essential-cash compa
 let header=cashHeader();assert.ok(header.includes('cash-summary-analytics'));assert.match(header,/Money in[\s\S]*?\$6,000[\s\S]*?aria-label="minus">−[\s\S]*?Money spent[\s\S]*?\$3,270[\s\S]*?aria-label="equals">=[\s\S]*?Cash margin[\s\S]*?\$2,730/);
 assert.equal((header.match(/Prior YTD:/g)||[]).length,4);assert.ok(header.includes('Spending / income'));assert.ok(header.includes('54.5%'));assert.ok(header.includes('+1.0 pp'));assert.ok(!cashUi.v().includes('Living within means'));cashUi.has('data-health="Spending plan"');cashUi.has('data-health="Savings goals"');cashUi.has('data-health="Emergency buffer"');
 const mini=()=>cashUi.v().match(/<div class="dashboard-widget widget-trend"[\s\S]*?<div class="dashboard-widget/)?.[0]||'';
-assert.ok(cashUi.v().indexOf('data-widget="trend"')<cashUi.v().indexOf('data-widget="cash"'));assert.equal((mini().match(/data-act="chart-month"/g)||[]).length,6);assert.ok(mini().includes('Oct 25'));assert.ok(mini().includes('Mar 26'));assert.ok(mini().includes('no data'));
+assert.ok(cashUi.v().indexOf('data-widget="trend"')<cashUi.v().indexOf('data-widget="trends"'));assert.equal((mini().match(/data-act="chart-month"/g)||[]).length,6);assert.ok(mini().includes('Oct 25'));assert.ok(mini().includes('Mar 26'));assert.ok(mini().includes('no data'));
 cashUi.change('period','MTD');header=cashHeader();assert.ok(header.includes('Same month last year'));assert.ok(header.includes('$2,000'));assert.ok(header.includes('$1,090'));assert.ok(header.includes('$910'));
 cashUi.change('period','R12');header=cashHeader();assert.ok(header.includes('Prior rolling 12 months'));assert.ok(header.includes('insufficient recorded months'));
 cashUi.click('chart-month','2026-02');header=cashHeader();assert.ok(header.includes('Focused month'));assert.ok(header.includes('Same month last year'));assert.ok(header.includes('$910'));assert.match(mini(),/aria-pressed="true" aria-label="Feb 2026:/);
 cashUi.click('chart-month','2026-02');assert.ok(cashHeader().includes('Rolling 12 months'));cashUi.click('health-plan','Plan');cashUi.has('Monthly category targets');cashUi.has('Income & spending plan');
-const oldWidgets=boot({store:new Map([[LK,ledger],[DK,JSON.stringify({desktop:'analytics',widgets:{analytics:[{id:'kpis',enabled:true},{id:'health',enabled:true},{id:'cash',enabled:true},{id:'categories',enabled:false}]}})]])});assert.ok(oldWidgets.v().indexOf('data-widget="trend"')<oldWidgets.v().indexOf('data-widget="cash"'));assert.ok(!oldWidgets.v().includes('data-widget="categories"'));
+const oldWidgets=boot({store:new Map([[LK,ledger],[DK,JSON.stringify({desktop:'analytics',widgets:{analytics:[{id:'kpis',enabled:true},{id:'health',enabled:true},{id:'cash',enabled:true},{id:'categories',enabled:false}]}})]])});assert.ok(oldWidgets.v().indexOf('data-widget="trend"')<oldWidgets.v().indexOf('data-widget="trends"'));assert.ok(!oldWidgets.v().includes('data-widget="categories"'));
 const emptyCash=boot({store:new Map()});emptyCash.change('experience-mode','analytics');assert.ok(emptyCash.v().includes('Build your plan'));assert.ok(emptyCash.v().includes('insufficient recorded months'));
 console.log('PASS: cash equation, prior-period and focused-month comparisons, spending ratio, plan alignment, six calendar months, customizable widget migration, safe empty state');
+
+// A single full-width trend panel replaces the two old Analytics widgets.
+const trends=boot({store:new Map([[LK,ledger],[DK,JSON.stringify({desktop:'analytics'})]])});
+const trendPanel=()=>trends.v().match(/<section class="card analytics-trends">[\s\S]*?<\/section>/)?.[0]||'';
+assert.equal((trends.v().match(/data-widget="trends"/g)||[]).length,1);
+assert.ok(trendPanel().includes('data-active-trend="cash"'));
+assert.match(trendPanel(),/aria-pressed="true" data-act="analytics-trend" data-value="cash"/);
+assert.ok(trendPanel().includes('Historical trend'));
+assert.ok(!trendPanel().includes('aria-label="ratio trend view"'));
+trends.change('chart-view','cumulative',{chart:'cash'});trends.change('chart-axis','zero',{chart:'cash'});trends.change('chart-history','trailing24',{chart:'cash'});
+trends.click('analytics-trend','ratio');
+assert.ok(trendPanel().includes('data-active-trend="ratio"'));assert.ok(trendPanel().includes('Monthly ratio'));assert.ok(!trendPanel().includes('Historical trend'));assert.ok(!trendPanel().includes('aria-label="cash trend view"'));
+trends.change('chart-view','rolling12',{chart:'ratio'});trends.change('chart-axis','auto',{chart:'ratio'});trends.click('analytics-trend','cash');
+assert.match(trendPanel(),/value="cumulative" selected/);assert.match(trendPanel(),/value="zero" selected/);assert.match(trendPanel(),/value="trailing24" selected/);
+trends.click('analytics-trend','ratio');assert.match(trendPanel(),/value="rolling12" selected/);assert.match(trendPanel(),/value="auto" selected/);
+assert.equal(JSON.parse(trends.store.get(DK)).analyticsTrend,'ratio');
+assert.equal(JSON.parse(trends.store.get(LK)).rows.length,rows.length);
+const reopenedTrends=boot({store:trends.store});reopenedTrends.has('data-active-trend="ratio"');
+reopenedTrends.change('experience-mode','legacy');reopenedTrends.has('Monthly cash flow');reopenedTrends.has('Spending-to-income ratio');assert.ok(!reopenedTrends.v().includes('analytics-trends'));
+for(const [cash,ratio,visible] of [[true,true,true],[false,true,true],[true,false,true],[false,false,false]]){
+ const migrated=boot({store:new Map([[LK,ledger],[DK,JSON.stringify({desktop:'analytics',widgets:{analytics:[{id:'kpis',enabled:true},{id:'cash',enabled:cash},{id:'ratio',enabled:ratio}]}})]])});
+ assert.equal(migrated.v().includes('data-widget="trends"'),visible);
+ migrated.click('nav','Settings');migrated.change('widget-mode','analytics');migrated.has('Show Cash flow &amp; spending-to-income trends');
+ assert.ok(!migrated.v().includes('Show Spending-to-income ratio'));
+}
+console.log('PASS: combined trend chart, one visible series family, independent view settings, local navigation preference, legacy unchanged, widget visibility migration');
