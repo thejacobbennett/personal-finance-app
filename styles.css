@@ -957,3 +957,13 @@ button.household-number:hover,button.household-equation-number:hover{text-decora
  .report-toolbar .report-period-controls label select{height:38px;min-height:38px}
  #merchant-analysis,.merchant-chart,#plan-finance-section{scroll-margin-top:calc(var(--mobile-nav-height,58px) + var(--report-toolbar-height,70px) + 12px)}
 }
+
+/* Definitions are scoped to spending-type labels, icons and donut slices. */
+.spend-type-row{display:grid;grid-template-columns:minmax(0,1fr) 30px;gap:4px;align-items:center;min-width:0}
+.spend-type-row>.mix-row{width:100%;min-width:0}
+.spend-type-name{cursor:help}
+.spend-type-help{display:grid;place-items:center;width:30px;height:32px;min-width:0;padding:0;border:0;background:transparent;color:var(--muted);border-radius:7px}
+.spend-type-help span{display:grid;place-items:center;width:17px;height:17px;border:1px solid currentColor;border-radius:50%;font-size:11px;font-weight:750;line-height:1}
+.spend-type-help:hover,.spend-type-help:focus-visible{background:var(--soft);color:var(--accent)}
+.chart-tooltip .tip-description{max-width:260px;margin:0 0 6px;line-height:1.5;white-space:normal;overflow-wrap:break-word;color:var(--ink)}
+@media(max-width:720px){.spend-type-row{grid-template-columns:minmax(0,1fr) 34px;gap:2px}.spend-type-help{width:34px;height:38px}}

@@ -311,3 +311,21 @@ for(const [old,expected] of [['essential','household'],['legacy','analytics'],['
  migrated.click('nav','Spending');migrated.click('spending-view','matrix');migrated.has('Data table');migrated.has('matrix-table');migrated.click('spending-view','pareto');migrated.has('Pareto');migrated.click('spending-view','trends');migrated.has('Category hierarchy');
 }
 console.log('PASS: retired preferences migrate to the remaining two experiences; data table stays available in Spending');
+
+// Each visible spending type explains itself on both label and donut; info buttons
+// open the same definition on touch without stealing the row's transaction drill.
+const definitionsUI=boot({demo:true,width:390});definitionsUI.change('experience-mode','household');definitionsUI.change('period','YTD');
+const tipMarkup=definitionsUI.v();
+const donutDefs=[...tipMarkup.matchAll(/class="mix-slice"[^>]*data-tooltip="([^"]+)"/g)].map(x=>decodeTip(x[1]));
+const labelDefs=[...tipMarkup.matchAll(/class="spend-type-name" data-tooltip="([^"]+)"/g)].map(x=>decodeTip(x[1]));
+const helpDefs=[...tipMarkup.matchAll(/class="spend-type-help" data-act="mix-tip" data-tooltip="([^"]+)"/g)].map(x=>decodeTip(x[1]));
+assert.deepEqual(donutDefs.map(t=>t.title),['Committed','Flexible essentials','Discretionary','Irregular & mixed','Needs review']);
+assert.equal(labelDefs.length,5);assert.deepEqual(labelDefs,helpDefs);
+for(const tip of donutDefs){assert.ok(tip.description.length>40);assert.equal(labelDefs.find(t=>t.title===tip.title).description,tip.description);assert.equal(tip.drill.householdType,tip.title);assert.ok(tip.lines.length>0)}
+const definitionTarget={dataset:{act:'mix-tip',tooltip:JSON.stringify(helpDefs[0])},closest(){return this},getBoundingClientRect(){return {left:100,top:100,right:135,bottom:135,width:35,height:35}}};
+definitionsUI.events.click({target:definitionTarget,clientX:110,clientY:110});
+assert.equal(definitionsUI.elements['chart-tooltip'].hidden,false);
+assert.ok(definitionsUI.elements['chart-tooltip'].innerHTML.includes('tip-description'));assert.ok(definitionsUI.elements['chart-tooltip'].innerHTML.includes('Fixed bills and obligations'));
+assert.ok(!definitionsUI.elements['chart-tooltip'].innerHTML.includes('View underlying transactions'));
+definitionsUI.click('home-mix','category');assert.ok(!definitionsUI.v().includes('spend-type-help'));assert.ok(!definitionsUI.v().includes('Fixed bills and obligations'));
+console.log('PASS: all five spending-type definitions, donut hover information and touch-accessible help; category chart unaffected');
