@@ -250,4 +250,25 @@ starterUI.click('nav','Overview');starterUI.has('West · 5 people');starterUI.cl
 householdUI.click('nav','Settings');householdUI.change('widget-mode','household');householdUI.click('widget-toggle','watchlist',{mode:'household'});householdUI.click('nav','Overview');householdUI.has('Spending watchlist');householdUI.change('homeWatchChoice','category:Dining');householdUI.click('home-watch-add','category:Dining');assert.deepEqual(JSON.parse(householdUI.store.get(LK)).householdWatchlist,['category:Dining']);householdUI.click('home-watch-remove','category:Dining');assert.deepEqual(JSON.parse(householdUI.store.get(LK)).householdWatchlist,[]);
 householdUI.click('home-driver','bills');householdUI.has('Recurring bills');
 const householdDemo=boot({demo:true,width:390});householdDemo.change('experience-mode','household');householdDemo.has('Home fund');householdDemo.has('Vacation fund');householdDemo.click('home-trend','cash');householdDemo.click('home-history','12');assert.equal(homeMonthButtons(householdDemo).length,12);assert.equal(householdDemo.reads.length,0);assert.equal(householdDemo.writes.length,0);
+const opportunityCount=(instance,cls)=>[...instance.v().matchAll(new RegExp('class="'+cls+'"','g'))].length;
+for(const driver of ['targets','changed','habits','bills']){
+ householdDemo.click('home-driver',driver);
+ let match=householdDemo.v().match(/Show all (\d+) \((\d+) more\)/);
+ assert.ok(match,'fictional demo should have more than three '+driver);
+ const total=Number(match[1]);assert.equal(Number(match[2]),total-3);assert.equal(opportunityCount(householdDemo,'home-opportunity-row'),3);
+ householdDemo.click('opportunities-more','home-'+driver);assert.equal(opportunityCount(householdDemo,'home-opportunity-row'),total);
+ assert.match(householdDemo.v(),new RegExp('data-value="home-'+driver+'" aria-expanded="true"'));
+ householdDemo.click('opportunities-more','home-'+driver);assert.equal(opportunityCount(householdDemo,'home-opportunity-row'),3);
+}
+householdDemo.click('home-driver','targets');householdDemo.click('opportunities-more','home-targets');
+householdDemo.click('home-driver','habits');assert.equal(opportunityCount(householdDemo,'home-opportunity-row'),3);
+householdDemo.click('home-driver','targets');assert.ok(opportunityCount(householdDemo,'home-opportunity-row')>3);
+for(const [mode,key,cls,limit] of [['essential','compact-essential','opportunity-row',3],['analytics','action-analytics','action-row',5],['legacy','action-legacy','action-row',5]]){
+ householdDemo.change('experience-mode',mode);const match=householdDemo.v().match(/Show all (\d+) \((\d+) more\)/);assert.ok(match,mode);
+ assert.equal(opportunityCount(householdDemo,cls),limit);
+ householdDemo.click('opportunities-more',key);assert.equal(opportunityCount(householdDemo,cls),Number(match[1]));
+ householdDemo.click('opportunities-more',key);assert.equal(opportunityCount(householdDemo,cls),limit);
+}
+assert.equal(householdDemo.writes.length,0);assert.equal(householdDemo.reads.length,0);
+console.log('PASS: expandable ranked opportunity lists across Household, Essential and Analytics; per-tab expansion and isolated demo');
 console.log('PASS: separate opt-in Household experience, MTD default and independent period, history plan, preview/apply, actual savings goals, spending type drill, trend views, regional starter editing, widget preferences and demo isolation');

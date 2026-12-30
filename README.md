@@ -1,8 +1,16 @@
 # Household Finance
 
-**[Open the live app](https://thejacobbennett.github.io/personal-finance-app/)** · [Explore Morgan Household Finances (fictional demo)](https://thejacobbennett.github.io/personal-finance-app/?demo=1)
+**[Open the live app](https://thejacobbennett.github.io/personal-finance-app/)** · [Explore the Household demo](https://thejacobbennett.github.io/personal-finance-app/?demo=1&experience=household) · [Mobile demo in dark mode](https://thejacobbennett.github.io/personal-finance-app/?demo=1&experience=household&scheme=dark&preview=phone)
 
-A personal finance workspace for understanding spending, comparing income and expenses, setting achievable savings targets and planning for major household goals. The responsive app runs on GitHub Pages; an authenticated Supabase workspace can sync privately across devices. The public repository and demo contain **synthetic household data** and public, dated market snapshots.
+Household Finance is a responsive personal finance application designed to help households understand where their money goes, spend within their means and make measurable progress toward savings goals. It combines a simple mobile check-in with detailed financial analytics and transaction-level exploration.
+
+- **Track spending and income:** Import checking and credit card activity, review categories and original transaction descriptions, and avoid double-counting transfers.
+- **Find room to save:** Compare healthy spending periods with recent habits, identify merchant and category drivers, and preview Steady, Motivated or Aggressive plans that protect recurring commitments.
+- **Plan and save:** Set income and expense targets, start with editable regional spending estimates when history is unavailable, and track actual savings balances and milestones.
+- **Explore your data:** Switch between five experiences, including Household, full analytics and a tabular Data Explorer. Drill from charts and Pareto rankings to individual transactions.
+- **Use it on any device:** Choose light or dark mode, customize phone and desktop layouts and optionally sign in to sync a private household across devices via Supabase.
+
+The app runs on GitHub Pages. The public repository and fictional Morgan household demo use synthetic data and dated public benchmarks, not private financial records.
 
 ## Choose your experience
 
@@ -20,12 +28,12 @@ Use the **Experience** selector at the top of any page. Analytics is the automat
 
 ### Household check-in
 
-Choose **Household** in the Experience selector to use the new opt-in overview. It opens in Month to date and remembers its own period independently of the other experiences. The existing default Analytics layout and reporting choices are preserved. Set the phone or desktop default in Settings if you prefer.
+Choose **Household** in the Experience selector for the everyday decision-first overview. It opens in Month to date and remembers its own period independently of the other experiences. The existing default Analytics layout and reporting choices are preserved. Set the phone or desktop default in Settings if you prefer.
 
 - **Money in and out** prioritizes cash margin, recorded income and spending, with expandable period comparisons. Where the final recorded month is incomplete, comparisons use a matching prior-year cutoff. Values drill to the ledger; cash margin is not account growth.
 - **Spending plan** tracks monthly actuals against current targets, including non-committed spending and a remaining-per-day indication for incomplete months. Non-committed spending includes variable essentials and irregular costs; this is a budget calculation rather than safe-to-spend cash.
 - **Our savings goals** is backed by the actual saved goals and balance check-ins; Goals is also a dedicated page. **Financial cushion** requires confirmed reserve allocation and balance, and flags possible overlapping allocations.
-- **Make room to save** previews Steady, Motivated and Aggressive scenarios based on healthy months and protected obligations. Only Apply changes the common plan. Switch between category actions, merchant increases, recurring discretionary habits and observed recurring bills; open the matching original transactions.
+- **Make room to save** previews Steady, Motivated and Aggressive scenarios based on healthy months and protected obligations. Only Apply changes the common plan. Switch between category actions, merchant increases, recurring discretionary habits and observed recurring bills; the top three qualifying items appear first, and **Show all** expands the ranked list when more are available. Categories are ranked by modeled monthly reduction, merchant increases by the positive change against the healthy benchmark, and habits or bills by observed monthly spending. These are review candidates, not guaranteed savings; open the matching original transactions.
 - **Where it goes** switches between spending type and category; category coverage is adjustable. **Last six months** can expand to **Last 12 months** (saved per browser) and switches between cash margin, income/spending and income spent. Select months to focus the report. The Analytics tab still provides detailed trends, projections and reference ratios; Spending provides the hierarchy, merchant analysis and Pareto. The optional **Spending watchlist** can be enabled under Settings → Your experience → Customize dashboard → Household.
 - **Plan** displays the existing history-based suggestions and editable monthly targets. If no completed history supports a plan, a populated regional starter draft is immediately available. Set U.S. census region and household size, enter actual take-home income, and edit any amounts. Prior completed years can provide the history-based plan early in a new year.
 
@@ -96,7 +104,7 @@ The Overview, Spending, Plan and Growth examples below illustrate the detailed A
 - Compare prior spending habits with current expenses; preserve protected commitments including new tuition or other recurring obligations.
 - Set category targets directly in the Plan tab; switch between targets, target tracking, spending changes, protected commitments and goals.
 - Select a healthy reference period (first 3, 4, 5, 6 or 9 months, or a custom date range). Recent spending uses completed observed months after the reference period, with the latest incomplete month excluded. Steady, Motivated and Aggressive recover 40%, 85% and 100% of the obligation-adjusted historical gap, respectively, subject to protected floors and custom budget overrides. Spending reductions are separate from net cash margin; they do not guarantee cash savings.
-- **Track actual savings progress.** In Essential, open Goals; in Analytics, choose Plan → Savings goals. Each goal displays a confirmed allocated balance, funded percentage, 25/50/75/100% milestones, next milestone amount, remaining savings, planned monthly contribution and an optional deadline.
+- **Track actual savings progress.** In Household or Essential, open Goals; in Analytics, choose Plan → Savings goals. Each goal displays a confirmed allocated balance, funded percentage, 25/50/75/100% milestones, next milestone amount, remaining savings, planned monthly contribution and an optional deadline.
 - Select **Update savings** to enter a dated confirmed balance. Check-ins record actual net balance change (including deposits, withdrawals, interest or corrections), not expected contributions, cash margin or bank transfers inferred from the ledger. Same-day check-ins replace the day's balance; existing goals without history begin at the first confirmed check-in. Expand **Balance history** for dated values and changes. The monthly balance-growth estimate uses elapsed days from the first to latest check-in and is shown after at least 30 days. History is stored in the same private household state and included in backups.
 - Forecasts are conditional on the planned contribution and assumed annual percentage yield (APY); the optional deadline indicates whether that modeled path is on pace. No funds are transferred. Do not count the same savings in multiple goals.
 
@@ -139,6 +147,10 @@ node reporting-ui.test.cjs
 node cloud.test.cjs
 node settings.test.cjs
 node goal-progress.test.cjs
+node merchant.test.cjs
+node pareto.test.cjs
+node projection.test.cjs
+node experience.test.cjs
 ```
 
 GitHub Actions builds, tests and deploys the generated `index.html` only. Supabase migration files and the Edge Function source are in `supabase/`; configure Auth email verification and the live app redirect URL in the dashboard. In Authentication → URL Configuration, set the Site URL and add the exact production redirect URL: `https://thejacobbennett.github.io/personal-finance-app/`. Use a dedicated Supabase project, and replace the publishable project configuration for a separate deployment. The demo query parameter never reads or writes local ledger storage or accesses the database.

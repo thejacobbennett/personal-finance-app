@@ -930,3 +930,7 @@ button.household-number:hover,button.household-equation-number:hover{text-decora
 @container household-trend (max-width: 310px){
  .home-history-12 .home-trend-point>small,.home-history-12 .mini-month>small{font-size:8px;letter-spacing:-.02em}
 }
+
+.opportunity-more{justify-self:start;align-self:flex-start;margin:8px 0}
+.opportunity-extra{display:grid;min-width:0}
+.opportunity-extra[hidden]{display:none}
