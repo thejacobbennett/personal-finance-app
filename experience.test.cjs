@@ -13,22 +13,22 @@ function boot({store=new Map([[LK,ledger]]),width=1200,demo=false}={}){
  const click=(act,value='',extra={})=>events.click({target:{closest:()=>({dataset:{act,value,...extra}})}}),change=(field,value,extra={})=>events.change({target:{dataset:{field,...extra},type:'select-one',value,min:'',max:''}}),v=()=>elements.view.innerHTML,has=x=>assert.ok(v().includes(x),'missing '+x);
  return {document,ctx,store,reads,writes,elements,styles,events,click,change,v,has,downloads,mode:()=>document.documentElement.dataset.experience,scheme:()=>document.documentElement.dataset.scheme};
 }
-const a=boot();assert.equal(a.mode(),'analytics');a.change('experience-mode','legacy');assert.equal(a.mode(),'legacy');a.has('Monthly cash flow');a.has('Top categories');a.has('Actionable opportunities');a.has('Financial ratios');
+const a=boot();assert.equal(a.mode(),'analytics');for(const old of ['essential','legacy','data']){assert.ok(!a.elements.top.innerHTML.includes('value="'+old+'"'));a.change('experience-mode',old);assert.equal(a.mode(),'analytics')}
 a.change('experience-mode','analytics');assert.equal(a.mode(),'analytics');a.has('analytics-dashboard');a.has('Where it goes');a.has('Money in and out');a.has('Your goals');a.has('Make room to save');assert.ok(!a.v().includes('Financial health checks'));a.has('Home fund');a.click('nav','Analytics');a.has('Financial health checks');a.has('Spending-to-income ratio');a.has('12-month rolling average');a.has('Historical trend');a.click('nav','Overview');a.has('Home fund');
 assert.equal(a.store.get(LK),ledger);assert.ok(a.writes.every(k=>k===DK),'experience must not write the ledger');
 a.click('display-theme-toggle');assert.equal(a.scheme(),'dark');assert.equal(a.styles['--bg'],'#101820');assert.equal(a.styles['--panel'],'#18242e');
-a.change('experience-mode','essential');assert.equal(a.mode(),'essential');a.has('essential-dashboard');a.has('Income less spending');a.has('$2,730');a.has('Money in');a.has('Your goals');assert.ok(!a.v().includes('data-field="chart-view"'));a.click('nav','Spending');a.has('Full spending analysis');a.click('essential-analytics','Spending');assert.equal(a.mode(),'analytics');a.has('Category hierarchy');
-a.change('experience-mode','data');assert.equal(a.mode(),'data');a.has('matrix-table');a.has('Net spending');a.has('Actual');a.has('Prior year');a.has('$3,270.00');a.has('$3,210.00');assert.ok(!a.v().includes('data-field="chart-view"'));
+a.change('experience-mode','household');assert.equal(a.mode(),'household');a.has('household-dashboard');a.has('Money in and out');a.has('Our savings goals');a.click('nav','Spending');a.has('Category hierarchy');a.change('experience-mode','analytics');
+a.click('spending-view','matrix');assert.equal(a.mode(),'analytics');a.has('matrix-table');a.has('Net spending');a.has('Actual');a.has('Prior year');a.has('$3,270.00');a.has('$3,210.00');assert.ok(!a.v().includes('data-field="chart-view"'));
 a.click('matrix-expand','Dining');a.has('Fast food');a.has('Coffee');assert.ok(a.v().includes('aria-expanded="true"'));a.click('matrix-collapse-all');assert.ok(!a.v().includes('Fast food'));a.change('matrixCompare','plan');a.has('Plan target');a.has('Actual − target');a.has('Current as-of-year plan');a.click('matrix-expand','Dining');assert.ok(/matrix-sub[^>]*>[\s\S]*?<td class="right num">—<\/td>/.test(a.v()),'subcategory targets are unavailable');a.change('matrixCompare','prior');
 a.change('matrixLayout','monthly');a.has('Jan 2026');a.has('Feb 2026');a.has('Mar 2026');a.has('$1,090.00');a.change('matrixLayout','quarterly');a.has('Q1 2026');a.change('matrixMetric','income');a.has('$6,000.00');assert.ok(!a.v().includes('>Transfer<'));
 a.change('matrixMetric','margin');a.has('$2,730.00');a.click('matrix-expand-all');a.click('matrix-export');assert.ok(a.downloads[0].body.includes('"Income","Primary payroll"'));assert.ok(a.downloads[0].body.includes('"Total","","2730.00","2730.00"'));
 a.click('chart-drill','',{drill:JSON.stringify({category:'Dining',sub:'Fast food',startMonth:'2026-01',endMonth:'2026-03',flow:'spending'})});assert.ok(a.elements.dialog.innerHTML.includes('6 transactions'));a.click('drill-ledger','',{drill:JSON.stringify({category:'Dining',sub:'Fast food',startMonth:'2026-01',endMonth:'2026-03',flow:'spending'})});a.has('Transactions · 6 results');a.has('Edit');
-a.click('nav','Settings');a.has('Desktop default');a.has('Phone default');a.has('Color mode');a.change('widget-mode','analytics');a.has('Show Where it goes');a.has('Show Your goals');a.has('Show Make room to save');a.change('widget-mode','essential');a.has('Show Where it goes');a.click('widget-toggle','trend',{mode:'essential'});a.click('widget-up','goals',{mode:'essential'});a.change('phone-experience','essential');a.change('desktop-experience','analytics');a.change('display-scheme','dark');a.click('nav','Overview');assert.equal(a.mode(),'analytics');
-const phone=boot({store:a.store,width:390});assert.equal(phone.mode(),'essential');assert.equal(phone.scheme(),'dark');phone.has('essential-dashboard');assert.ok(!phone.v().includes('data-widget="trend"'));assert.ok(phone.v().indexOf('data-widget="goals"')<phone.v().indexOf('data-widget="health"'));assert.equal(phone.store.get(LK),ledger);
+a.click('nav','Settings');a.has('Desktop default');a.has('Phone default');a.has('Color mode');a.change('widget-mode','analytics');a.has('Show Where it goes');a.has('Show Your goals');a.has('Show Make room to save');a.change('widget-mode','household');a.has('Show Where it goes');a.click('widget-toggle','trend',{mode:'household'});a.click('widget-up','goals',{mode:'household'});a.change('phone-experience','household');a.change('desktop-experience','analytics');a.change('display-scheme','dark');a.click('nav','Overview');assert.equal(a.mode(),'analytics');
+const phone=boot({store:a.store,width:390});assert.equal(phone.mode(),'household');assert.equal(phone.scheme(),'dark');phone.has('household-dashboard');assert.ok(!phone.v().includes('data-widget="trend"'));assert.ok(phone.v().indexOf('data-widget="goals"')<phone.v().indexOf('data-widget="pace"'));assert.equal(phone.store.get(LK),ledger);
 const desktop=boot({store:a.store,width:1200});assert.equal(desktop.mode(),'analytics');assert.equal(desktop.scheme(),'dark');
 const newUser=boot({store:new Map()});assert.equal(newUser.mode(),'analytics');newUser.has('No transactions');
-const demo=boot({demo:true});assert.equal(demo.mode(),'analytics');demo.change('experience-mode','data');demo.click('display-theme-toggle');assert.equal(demo.reads.length,0);assert.equal(demo.writes.length,0);assert.equal(demo.store.get(LK),ledger);
-console.log('PASS: four modes, existing/new defaults, device-specific persistence, dark contrast variables, dashboard configuration, aggregated matrix and CSV, transaction drill-through, and demo isolation');
+const demo=boot({demo:true});assert.equal(demo.mode(),'analytics');demo.change('experience-mode','household');demo.click('display-theme-toggle');assert.equal(demo.reads.length,0);assert.equal(demo.writes.length,0);assert.equal(demo.store.get(LK),ledger);
+console.log('PASS: two modes, existing/new defaults, device-specific persistence, dark contrast variables, dashboard configuration, aggregated matrix and CSV, transaction drill-through, and demo isolation');
 
 const planUI=boot();planUI.click('nav','Plan');planUI.has('Expected monthly take-home income');planUI.has('Desired monthly cash margin');planUI.has('Expected income');planUI.has('Cash left to save');planUI.has('Spending ceiling');
 const plan=()=>planUI.ctx.__testPlan();
@@ -38,18 +38,18 @@ assert.equal(plan().mi,350000);assert.equal(plan().savingsGoal,200000);assert.eq
 planUI.has('Your plan leaves room to save');planUI.click('plan-view','tracking');planUI.has('Actual − target');planUI.has('Cash margin');planUI.has('incomplete month');
 planUI.change('plan-income','500');planUI.has('Planned spending exceeds income');assert.equal(plan().list.find(g=>g.name==='Housing & bills').chosen,100000);
 planUI.events.change({target:{dataset:{field:'plan-fit'},type:'checkbox',checked:false}});assert.equal(plan().fit,false);planUI.change('plan-income','');assert.equal(plan().mi,200000);
-planUI.change('experience-mode','essential');planUI.has('Income & spending plan');planUI.has('Cash margin');planUI.has('Monthly targets');
-planUI.change('experience-mode','data');planUI.click('nav','Overview');planUI.change('matrixMetric','income');planUI.change('matrixCompare','plan');planUI.has('Plan target');planUI.has('$6,000.00');
+planUI.change('experience-mode','household');planUI.has('Monthly spending targets');planUI.has('Cash margin');
+planUI.change('experience-mode','analytics');planUI.click('nav','Spending');planUI.click('spending-view','matrix');planUI.change('matrixMetric','income');planUI.change('matrixCompare','plan');planUI.has('Plan target');planUI.has('$6,000.00');
 planUI.change('matrixMetric','margin');planUI.has('Actual − target');assert.equal(planUI.ctx.__testMatrix().total.reference,plan().margin*3);
 const saved=JSON.parse(planUI.store.get(LK));assert.equal(saved.planFinances['2026'].goal,200000);assert.equal(saved.planFinances['2026'].fit,false);assert.equal(saved.rows.length,rows.length);
 const blank=boot({store:new Map()});blank.click('nav','Plan');blank.has('Add an income target');blank.change('plan-income','3000');blank.has('Import expenses to build a plan');
-console.log('PASS: editable income, planned savings margin, actual-to-target income and expenses, missing income and deficit warnings, cloud-compatible settings, and all four experiences');
+console.log('PASS: editable income, planned savings margin, actual-to-target income and expenses, missing income and deficit warnings, cloud-compatible settings, and both experiences');
 
 const navPhone=boot({width:390});assert.equal(navPhone.elements['mobile-nav'].hidden,true);assert.ok(navPhone.elements['mobile-nav'].innerHTML.includes('>Settings<'));assert.ok(navPhone.elements['mobile-nav'].innerHTML.includes('>Growth<'));assert.ok(!navPhone.elements['mobile-nav'].innerHTML.includes('>More<'));
 navPhone.click('mobile-menu');assert.equal(navPhone.elements['mobile-nav'].hidden,false);navPhone.click('nav','Plan');assert.equal(navPhone.elements['mobile-nav'].hidden,true);navPhone.click('mobile-menu');navPhone.events.keydown({key:'Escape',target:{}});assert.equal(navPhone.elements['mobile-nav'].hidden,true);navPhone.click('mobile-menu');navPhone.events.pointerdown({target:{closest:()=>null}});assert.equal(navPhone.elements['mobile-nav'].hidden,true);
-navPhone.change('experience-mode','essential');navPhone.click('nav','Overview');navPhone.has('compact-cash');navPhone.has('Money in and out');navPhone.has('Cash margin');navPhone.has('What’s driving the increase');navPhone.has('Where we’re over plan');navPhone.has('Habits that add up');navPhone.has('Completed');navPhone.click('driver-view','habits');navPhone.has('data-driver="habits" data-active="true"');
+navPhone.change('experience-mode','analytics');navPhone.click('nav','Overview');navPhone.has('compact-cash');navPhone.has('Money in and out');navPhone.has('Cash margin');navPhone.has('What’s driving the increase');navPhone.has('Where we’re over plan');navPhone.has('Habits that add up');navPhone.click('driver-view','habits');navPhone.has('data-driver="habits" data-active="true"');
 assert.ok(!navPhone.v().includes('essential-amount'));assert.ok(!navPhone.v().includes('essential-status'));
-console.log('PASS: top-left menu, all destinations, dismiss on navigation/outside/Escape, neutral compact Essential summary, all spending drivers and phone tabs');
+console.log('PASS: top-left menu, all destinations, dismiss on navigation/outside/Escape, neutral compact Analytics summary, all spending drivers and phone tabs');
 const goalsUi=boot({width:390});assert.ok(!goalsUi.elements['mobile-nav'].innerHTML.includes('data-value="Housing"'));assert.ok(!goalsUi.elements.nav.innerHTML.includes('data-value="Housing"'));
 goalsUi.click('health-goals','Plan');goalsUi.has('Savings goals');goalsUi.has('Update savings');goalsUi.has('Confirm your balance to start tracking');goalsUi.has('$9,000 to your 50% milestone');
 goalsUi.click('goal-checkin','',{id:'g1'});assert.ok(goalsUi.elements.dialog.innerHTML.includes('Confirmed balance ($)'));assert.ok(goalsUi.elements.dialog.innerHTML.includes('Record check-in'));
@@ -94,14 +94,14 @@ trends.click('analytics-trend','ratio');assert.match(trendPanel(),/value="rollin
 assert.equal(JSON.parse(trends.store.get(DK)).analyticsTrend,'ratio');
 assert.equal(JSON.parse(trends.store.get(LK)).rows.length,rows.length);
 const reopenedTrends=boot({store:trends.store});reopenedTrends.click('nav','Analytics');reopenedTrends.has('data-active-trend="ratio"');
-reopenedTrends.change('experience-mode','legacy');reopenedTrends.click('nav','Overview');reopenedTrends.has('Monthly cash flow');reopenedTrends.has('Spending-to-income ratio');assert.ok(!reopenedTrends.v().includes('analytics-trends'));
+reopenedTrends.change('experience-mode','legacy');assert.equal(reopenedTrends.mode(),'analytics');reopenedTrends.click('nav','Overview');reopenedTrends.has('analytics-dashboard');assert.ok(!reopenedTrends.v().includes('analytics-trends'));
 for(const [cash,ratio,visible] of [[true,true,true],[false,true,true],[true,false,true],[false,false,false]]){
  const migrated=boot({store:new Map([[LK,ledger],[DK,JSON.stringify({desktop:'analytics',widgets:{analytics:[{id:'kpis',enabled:true},{id:'cash',enabled:cash},{id:'ratio',enabled:ratio}]}})]])});
  migrated.click('nav','Analytics');assert.equal(migrated.v().includes('data-widget="trends"'),visible);
  migrated.click('nav','Settings');migrated.change('widget-mode','analytics');migrated.has('Show Cash flow &amp; spending-to-income trends');
  assert.ok(!migrated.v().includes('Show Spending-to-income ratio'));
 }
-console.log('PASS: combined trend chart, one visible series family, independent view settings, local navigation preference, legacy unchanged, widget visibility migration');
+console.log('PASS: combined trend chart, one visible series family, independent view settings, local navigation preference, retired modes hidden, widget visibility migration');
 
 // Desktop calendar and the compact responsive dashboard share the original period model.
 const dateUi=boot({store:new Map([[LK,ledger],[DK,JSON.stringify({desktop:'analytics',phone:'analytics'})]])});
@@ -263,14 +263,14 @@ for(const driver of ['targets','changed','habits','bills']){
 householdDemo.click('home-driver','targets');householdDemo.click('opportunities-more','home-targets');
 householdDemo.click('home-driver','habits');assert.equal(opportunityCount(householdDemo,'home-opportunity-row'),3);
 householdDemo.click('home-driver','targets');assert.ok(opportunityCount(householdDemo,'home-opportunity-row')>3);
-for(const [mode,key,cls,limit] of [['essential','compact-essential','opportunity-row',3],['analytics','action-analytics','action-row',5],['legacy','action-legacy','action-row',5]]){
+for(const [mode,key,cls,limit] of [['analytics','action-analytics','action-row',5]]){
  householdDemo.change('experience-mode',mode);const match=householdDemo.v().match(/Show all (\d+) \((\d+) more\)/);assert.ok(match,mode);
  assert.equal(opportunityCount(householdDemo,cls),limit);
  householdDemo.click('opportunities-more',key);assert.equal(opportunityCount(householdDemo,cls),Number(match[1]));
  householdDemo.click('opportunities-more',key);assert.equal(opportunityCount(householdDemo,cls),limit);
 }
 assert.equal(householdDemo.writes.length,0);assert.equal(householdDemo.reads.length,0);
-console.log('PASS: expandable ranked opportunity lists across Household, Essential and Analytics; per-tab expansion and isolated demo');
+console.log('PASS: expandable ranked opportunity lists across Household and Analytics; per-tab expansion and isolated demo');
 console.log('PASS: separate opt-in Household experience, MTD default and independent period, history plan, preview/apply, actual savings goals, spending type drill, trend views, regional starter editing, widget preferences and demo isolation');
 
 // Demo reports are complete and deliberately illustrate both cash surplus and deficit.
@@ -285,7 +285,7 @@ assert.ok(demoStats.every(x=>x.count>0));
 assert.ok(demoStats.some(x=>x.income>x.spend));
 assert.ok(demoStats.some(x=>x.income<x.spend));
 assert.ok(vm.runInContext("Model.monthRange('2025-01',DemoFinance.report.asOf).every(m=>DemoFinance.rows.some(t=>t.date===m+'-'+new Date(+m.slice(0,4),+m.slice(-2),0).getDate()))",freshDemo.ctx));
-for(const mode of ['household','essential','analytics','legacy','data']){
+for(const mode of ['household','analytics']){
  freshDemo.change('experience-mode',mode);
  assert.ok(!freshDemo.v().includes('coverage-notice'),mode);
  assert.ok(!controls(freshDemo).includes('cloud-status'));
@@ -303,3 +303,11 @@ assert.ok(!privatePartial.elements.top.innerHTML.includes('data-value="Imports"'
 assert.ok(privatePartial.elements.nav.innerHTML.includes('Sign in / Import'));
 assert.ok(fs.readFileSync('styles.css','utf8').includes('.report-toolbar{position:sticky;'));
 console.log('PASS: complete demo months, positive and negative cash margin, unchanged private coverage warnings, pinned report controls, Deeper Analytics navigation, and imports moved out of header');
+
+for(const [old,expected] of [['essential','household'],['legacy','analytics'],['data','analytics']]){
+ const migrated=boot({store:new Map([[LK,ledger],[DK,JSON.stringify({desktop:old,phone:old})]])});
+ assert.equal(migrated.mode(),expected);
+ migrated.click('nav','Settings');assert.ok(!migrated.v().includes('value="legacy"'));assert.ok(!migrated.v().includes('value="essential"'));assert.ok(!migrated.v().includes('value="data"'));
+ migrated.click('nav','Spending');migrated.click('spending-view','matrix');migrated.has('Data table');migrated.has('matrix-table');migrated.click('spending-view','pareto');migrated.has('Pareto');migrated.click('spending-view','trends');migrated.has('Category hierarchy');
+}
+console.log('PASS: retired preferences migrate to the remaining two experiences; data table stays available in Spending');
