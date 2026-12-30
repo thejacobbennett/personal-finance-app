@@ -214,6 +214,18 @@ householdUI.click('home-mix','category');householdUI.has('Category coverage');ho
 const typeDrill={startMonth:'2026-03',endMonth:'2026-03',flow:'spending',householdType:'Committed',categoryLabel:'Committed'};
 householdUI.click('chart-drill','',{drill:JSON.stringify(typeDrill)});assert.match(householdUI.elements.dialog.innerHTML,/1 transactions/);assert.match(householdUI.elements.dialog.innerHTML,/Rent/);
 householdUI.click('home-trend','cash');householdUI.has('Income &amp; spending');householdUI.click('home-trend','ratio');householdUI.has('Income spent');
+const homeMonthButtons=instance=>[...instance.v().matchAll(/data-act="chart-month" data-value="([^"]+)"/g)].map(x=>x[1]);
+assert.equal(homeMonthButtons(householdUI).length,6);
+householdUI.click('home-history','12');householdUI.has('Last 12 months');householdUI.has('Apr 2025 – Mar 2026');
+for(const type of ['margin','cash','ratio']){
+ householdUI.click('home-trend',type);const months=homeMonthButtons(householdUI);assert.equal(months.length,12);assert.equal(months[0],'2025-04');assert.equal(months.at(-1),'2026-03');
+ assert.match(householdUI.v(),/data-act="home-history" data-value="12" aria-pressed="true"/);
+}
+assert.match(householdUI.elements.top.innerHTML,/value="MTD" selected/);
+assert.equal(householdUI.store.get(LK),ledger,'changing chart duration must not write the shared ledger');
+const restoredHistory=boot({store:householdUI.store,width:390});restoredHistory.has('Last 12 months');assert.equal(homeMonthButtons(restoredHistory).length,12);
+householdUI.click('home-history','6');assert.equal(homeMonthButtons(householdUI).length,6);
+
 householdUI.click('nav','Goals');householdUI.has('Home fund');householdUI.has('Balance history');householdUI.click('nav','Plan');householdUI.has('Monthly spending targets');householdUI.has('Regional starter estimates');
 householdUI.click('nav','Overview');householdUI.click('home-apply-scenario');assert.equal(JSON.parse(householdUI.store.get(LK)).intensity,'Aggressive');
 householdUI.change('period','R12');householdUI.change('experience-mode','analytics');assert.match(householdUI.elements.top.innerHTML,/value="YTD" selected/);householdUI.change('experience-mode','household');assert.match(householdUI.elements.top.innerHTML,/value="R12" selected/);assert.equal(JSON.parse(householdUI.store.get(LK)).report.period,'YTD');
@@ -222,5 +234,5 @@ starterUI.change('home-region','West');starterUI.change('home-people','5');start
 starterUI.click('nav','Overview');starterUI.has('West · 5 people');starterUI.click('nav','Settings');starterUI.change('widget-mode','household');starterUI.has('Show Our savings goals');starterUI.click('widget-toggle','reserve',{mode:'household'});starterUI.click('nav','Overview');assert.ok(!starterUI.v().includes('data-widget="reserve"'));
 householdUI.click('nav','Settings');householdUI.change('widget-mode','household');householdUI.click('widget-toggle','watchlist',{mode:'household'});householdUI.click('nav','Overview');householdUI.has('Spending watchlist');householdUI.change('homeWatchChoice','category:Dining');householdUI.click('home-watch-add','category:Dining');assert.deepEqual(JSON.parse(householdUI.store.get(LK)).householdWatchlist,['category:Dining']);householdUI.click('home-watch-remove','category:Dining');assert.deepEqual(JSON.parse(householdUI.store.get(LK)).householdWatchlist,[]);
 householdUI.click('home-driver','bills');householdUI.has('Recurring bills');
-const householdDemo=boot({demo:true,width:390});householdDemo.change('experience-mode','household');householdDemo.has('Home fund');householdDemo.has('Vacation fund');householdDemo.change('home-trend','cash');assert.equal(householdDemo.reads.length,0);assert.equal(householdDemo.writes.length,0);
+const householdDemo=boot({demo:true,width:390});householdDemo.change('experience-mode','household');householdDemo.has('Home fund');householdDemo.has('Vacation fund');householdDemo.click('home-trend','cash');householdDemo.click('home-history','12');assert.equal(homeMonthButtons(householdDemo).length,12);assert.equal(householdDemo.reads.length,0);assert.equal(householdDemo.writes.length,0);
 console.log('PASS: separate opt-in Household experience, MTD default and independent period, history plan, preview/apply, actual savings goals, spending type drill, trend views, regional starter editing, widget preferences and demo isolation');

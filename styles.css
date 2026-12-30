@@ -914,3 +914,19 @@ button.household-number:hover,button.household-equation-number:hover{text-decora
 .home-watch-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:7px 0}
 .home-watch-row .focus-link{text-align:left;overflow-wrap:anywhere}
 .home-watch-add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end;margin:12px 0}
+
+/* Household chart duration is independent of the reporting period. */
+.household-trend-card{container-type:inline-size;container-name:household-trend}
+.home-trend-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.home-trend-head .household-seg{margin:0;flex:0 0 auto}
+.home-trend-head .household-seg button{white-space:nowrap;padding:6px 9px}
+.home-history-12 .home-trend-grid,.home-history-12 .mini-months{grid-template-columns:repeat(12,minmax(0,1fr));gap:2px}
+.home-history-12 .home-trend-point,.home-history-12 .mini-month{padding-inline:0}
+.home-history-12 .home-trend-point>small,.home-history-12 .mini-month>small{font-size:10px;white-space:nowrap}
+@container household-trend (max-width: 500px){
+ .home-history-12 .home-trend-point>b{display:none}
+ .home-history-12 .home-trend-grid,.home-history-12 .mini-months{gap:1px}
+}
+@container household-trend (max-width: 310px){
+ .home-history-12 .home-trend-point>small,.home-history-12 .mini-month>small{font-size:8px;letter-spacing:-.02em}
+}
