@@ -553,7 +553,7 @@ const experienceOptions=[['essential','Essential'],['analytics','Analytics'],['l
 const experienceIds=experienceOptions.map(x=>x[0]);
 const widgetDefinitions={
  essential:[['cash','Income less spending'],['health','Health indicators'],['goals','Your goals'],['opportunities','Make room to save'],['merchants','What’s driving the increase'],['categories','Where it goes'],['trend','Last six months']],
- analytics:[['kpis','Income, spending & cash margin'],['health','Health indicators'],['trend','Last six months'],['goals','Your goals'],['categories','Where it goes'],['trends','Cash flow & spending-to-income trends'],['opportunities','Make room to save'],['ratios','Financial health checks'],['merchants','What’s driving the increase']]
+ analytics:[['kpis','Income, spending & cash margin'],['health','Health indicators'],['trend','Last six months'],['categories','Where it goes'],['goals','Your goals'],['opportunities','Make room to save'],['trends','Cash flow & spending-to-income trends'],['ratios','Financial health checks'],['merchants','What’s driving the increase']]
 };
 const DISPLAY_KEY='household-finance-display-v1';
 function readDisplay(){if(demo)return {};try{const v=JSON.parse(localStorage.getItem(DISPLAY_KEY)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?{desktop:v.desktop,phone:v.phone,scheme:v.scheme,widgets:v.widgets,analyticsTrend:v.analyticsTrend}:{}}catch{return {}}}
@@ -575,8 +575,8 @@ function dashboardOrder(mode){
   else{const old=raw.filter(x=>x?.id==='cash'||x?.id==='ratio'),enabled=old.length<2||old.some(x=>x.enabled!==false),first=old.find(x=>x.enabled!==false)||old[0];raw=raw.flatMap(x=>x===first?[{id:'trends',enabled}]:old.includes(x)?[]:[x])}
  }
  if(mode==='analytics'&&Array.isArray(raw)){
-  const oldDefault=['kpis','health','trend','categories','trends','goals','opportunities','ratios','merchants'],ids=raw.map(x=>x?.id).filter(id=>known.has(id)),oldOrder=oldDefault.filter(id=>ids.includes(id));
-  if(ids.length===oldDefault.length&&ids.every((id,i)=>id===oldOrder[i])){const map=new Map(raw.map(x=>[x.id,x]));raw=def.map(([id])=>map.get(id)).filter(Boolean)}
+  const previousDefaults=[['kpis','health','trend','categories','trends','goals','opportunities','ratios','merchants'],['kpis','health','trend','goals','categories','trends','opportunities','ratios','merchants']],ids=raw.map(x=>x?.id).filter(id=>known.has(id));
+  if(previousDefaults.some(old=>ids.length===old.length&&ids.every((id,i)=>id===old[i]))){const map=new Map(raw.map(x=>[x.id,x]));raw=def.map(([id])=>map.get(id)).filter(Boolean)}
  }
  if(Array.isArray(raw))for(const item of raw)if(known.has(item?.id)&&!order.some(x=>x.id===item.id))order.push({id:item.id,enabled:item.enabled!==false});
  for(const [id] of def)if(!order.some(x=>x.id===id)){const i=mode==='analytics'&&id==='trend'?order.findIndex(x=>x.id==='health'):-1;if(i>=0)order.splice(i+1,0,{id,enabled:true});else order.push({id,enabled:true})}
@@ -589,11 +589,9 @@ function dashboardLayout(mode,widgets){
  if(mode!=='analytics')return '<div class="experience-dashboard '+mode+'-dashboard">'+items.map(w=>widget(w)).join('')+'</div>';
  const full=new Set(['kpis','health','trends','merchants']),parts=[];
  for(let i=0;i<items.length;){
-  const item=items[i],second=items[i+1],third=items[i+2];
-  if(item.id==='trend'&&second?.id==='goals'&&third?.id==='categories'){
-   parts.push('<div class="analytics-band"><div class="analytics-stack">'+widget(item)+widget(second)+'</div>'+widget(third)+'</div>');i+=3;
-  }else if(full.has(item.id)){parts.push(widget(item,true));i++}
-  else if(second&&!full.has(second.id)&&!(second.id==='trend'&&third?.id==='goals'&&items[i+3]?.id==='categories')){parts.push(widget(item),widget(second));i+=2}
+  const item=items[i],second=items[i+1];
+  if(full.has(item.id)){parts.push(widget(item,true));i++}
+  else if(second&&!full.has(second.id)){parts.push(widget(item),widget(second));i+=2}
   else{parts.push(widget(item,true));i++}
  }
  return '<div class="experience-dashboard analytics-dashboard">'+parts.join('')+'</div>'
@@ -602,7 +600,16 @@ const experienceIcon=(name)=>'<svg viewBox="0 0 24 24" fill="none" stroke="curre
 function modernMetric(label,value,detail,tone,icon){return '<div class="card modern-kpi '+(tone||'')+'"><div class="modern-kpi-top"><span>'+E(label)+'</span><span class="metric-icon">'+experienceIcon(icon)+'</span></div><strong class="modern-kpi-value">'+E(value)+'</strong><div class="modern-kpi-detail">'+detail+'</div></div>'}
 function overviewValues(){const rows=selected(),sp=spendingMetric(rows),income=incomeMetric(rows),margin=income-sp,base=M.sum(activeKeys(),k=>M.metrics(data.rows.filter(t=>t.budget<=ui.asOf),k.slice(0,4)).smoothed);return {rows,sp,income,margin,ratio:income>0?sp/income:NaN,base,groups:M.group(rows)}}
 function modernKPIs(v){return essentialCash(v,true)}
-function categoryMix(groups,total,limit=6){const g=groups.slice(0,limit),positiveTotal=M.sum(groups,x=>Math.max(0,x.total)),colors=isDark()?['#75cfb2','#a1b9f4','#e6bb76','#dc9abb','#a9a4ed','#b6c5a4']:['#247c67','#5788b4','#d5a059','#b77391','#8b7bc1','#809b66'];if(!groups.length)return '<p class="empty">No spending recorded.</p>';const rest=Math.max(0,positiveTotal-M.sum(g,x=>Math.max(0,x.total))),segments=[...g.map((x,i)=>({value:Math.max(0,x.total),color:colors[i%colors.length]})),{value:rest,color:'var(--line)'}];let from=0;const gradient=segments.filter(x=>x.value>0).map(x=>{const start=from;from+=100*x.value/(positiveTotal||1);return x.color+' '+start+'% '+from+'%'}).join(',');return '<div class="category-mix"><div class="category-mix-top"><div class="mix-ring" role="img" aria-label="Share of positive net category totals" style="--mix:'+E(gradient?'conic-gradient('+gradient+')':'var(--line)')+'"><div><small>Net spend</small><strong>'+E(fmt(total))+'</strong></div></div><div class="mix-meta"><strong>'+groups.length+'</strong><span>Categories</span><small>Shares use categories with positive spending after refunds.</small></div></div><div class="mix-list">'+g.map((x,i)=>'<button data-act="chart-drill" data-drill="'+E(JSON.stringify({category:x.name,flow:'spending'}))+'" class="mix-row"><i style="background:'+colors[i%colors.length]+'"></i><span>'+E(x.name)+'</span><b>'+E(fmt(x.total))+'</b><small>'+pc(positiveTotal?Math.max(0,x.total)/positiveTotal:NaN)+'</small></button>').join('')+'</div><button class="text-action" data-act="nav" data-value="Spending">Explore spending →</button></div>'}
+function categoryMix(groups,total,limit=6,compact=false){
+ const positive=groups.filter(x=>x.total>0),g=(compact?positive:groups).slice(0,limit),positiveTotal=M.sum(positive,x=>x.total),colors=isDark()?['#75cfb2','#a1b9f4','#e6bb76','#dc9abb','#a9a4ed','#b6c5a4']:['#247c67','#5788b4','#d5a059','#b77391','#8b7bc1','#809b66'];
+ if(!groups.length)return '<p class="empty">No spending recorded.</p>';
+ const rest=Math.max(0,positiveTotal-M.sum(g,x=>Math.max(0,x.total))),otherColor=compact?'var(--mix-other)':'var(--line)',segments=[...g.map((x,i)=>({value:Math.max(0,x.total),color:colors[i%colors.length]})),{value:rest,color:otherColor}];let from=0;
+ const gradient=segments.filter(x=>x.value>0).map(x=>{const start=from;from+=100*x.value/(positiveTotal||1);return x.color+' '+start+'% '+from+'%'}).join(',');
+ const ring='<div class="mix-ring" role="img" aria-label="Share of positive net category totals" style="--mix:'+E(gradient?'conic-gradient('+gradient+')':'var(--line)')+'"><div><small>Net spend</small><strong>'+E(fmt(total))+'</strong></div></div>';
+ const count=groups.length+' '+(groups.length===1?'category':'categories'),note='Shares use categories with positive spending after refunds.',row=(x,i)=>'<button data-act="chart-drill" data-drill="'+E(JSON.stringify({category:x.name,flow:'spending'}))+'" class="mix-row"><i style="background:'+colors[i%colors.length]+'"></i><span>'+E(x.name)+'</span><b>'+E(fmt(x.total))+'</b><small>'+pc(positiveTotal?Math.max(0,x.total)/positiveTotal:NaN)+'</small></button>',explore='<button class="text-action" data-act="nav" data-value="Spending">Explore spending →</button>';
+ const other=compact&&rest>0?'<button class="mix-row mix-other" data-act="nav" data-value="Spending" aria-label="Explore '+(positive.length-g.length)+' other categories"><i style="background:'+otherColor+'"></i><span>Other categories</span><b>'+E(fmt(rest))+'</b><small>'+pc(rest/positiveTotal)+'</small></button>':'';
+ return '<div class="category-mix'+(compact?' category-mix-compact':'')+'"><div class="category-mix-top">'+ring+(compact?'<span class="mix-count">'+E(count)+'</span>':'<div class="mix-meta"><strong>'+groups.length+'</strong><span>Categories</span><small>'+note+'</small></div>')+'</div><div class="mix-list">'+(g.length?g.map(row).join(''):'<p class="fine muted">No categories with positive net spending.</p>')+other+'</div>'+(compact?'<div class="mix-footer"><small>'+note+'</small>'+explore+'</div>':explore)+'</div>';
+}
 function modernGoals(){return (data.goals.length?goalsList():'<div class="empty">Set a savings goal to track your progress.</div>')+'<div class="quick-actions"><button class="primary" data-act="goal-add">+ Add goal</button><button data-act="health-goals" data-value="Plan">Manage goals</button></div>'}
 function analyticsTrendPanel(){
  const active=display.analyticsTrend==='ratio'?'ratio':'cash',ctx=chartContext(active),tabs=[['cash','Cash flow'],['ratio','Spending-to-income ratio']];
@@ -615,7 +622,7 @@ function analyticsOverview(){const v=overviewValues();const widgets={
  kpis:()=>modernKPIs(v),
  health:()=>householdHealth(v.rows,v.sp,v.income),
  trend:()=>card('Last six months',essentialTrend(true)),
- categories:()=>card('Where it goes',categoryMix(v.groups,v.sp)),
+ categories:()=>card('Where it goes',categoryMix(v.groups,v.sp,6,true)),
  trends:()=>analyticsTrendPanel(),
  goals:()=>card('Your goals',modernGoals()),
  opportunities:()=>card('Make room to save',insightActions()),

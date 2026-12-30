@@ -9,7 +9,7 @@ function boot({store=new Map([[LK,ledger]]),width=1200,demo=false}={}){
  const elements={},events={},styles={},reads=[],writes=[],downloads=[];let blob;
  const document={title:'',documentElement:{dataset:{},style:{setProperty:(k,v)=>styles[k]=v}},getElementById(id){return elements[id]??={innerHTML:'',textContent:'',style:{setProperty(){}},classList:{add(){},remove(){}},close(){this.open=false},showModal(){this.open=true}}},addEventListener(k,fn){events[k]=fn},querySelectorAll(){return []},createElement(tag){return tag==='canvas'?{getContext(){return null}}:{click(){downloads.push({name:this.download,body:blob.parts.join('')})}}}};
  const ctx=vm.createContext({console,document,location:{search:demo?'?demo=1':'',hash:'',pathname:'/'},URLSearchParams,FormData:class{constructor(form){this.entries=Object.entries(form.values||{})}[Symbol.iterator](){return this.entries[Symbol.iterator]()}},URL:{createObjectURL:b=>(blob=b,'blob:fixture'),revokeObjectURL(){}},Blob:class{constructor(parts){this.parts=parts}},localStorage:{getItem(k){reads.push(k);return store.get(k)||null},setItem(k,v){writes.push(k);store.set(k,v)}},window:{scrollTo(){},matchMedia(){return {matches:false,addEventListener(){}}}},innerWidth:width,innerHeight:800,Intl,Date,Math,Map,Set,crypto:{},setTimeout:()=>0,clearTimeout(){}});
- for(const s of scripts)vm.runInContext(s.replace("function planMoney(","globalThis.__testPlan=plans; globalThis.__testMatrix=matrixContext; function planMoney("),ctx);
+ for(const s of scripts)vm.runInContext(s.replace("function planMoney(","globalThis.__testPlan=plans; globalThis.__testMatrix=matrixContext; globalThis.__testMix=categoryMix; function planMoney("),ctx);
  const click=(act,value='',extra={})=>events.click({target:{closest:()=>({dataset:{act,value,...extra}})}}),change=(field,value,extra={})=>events.change({target:{dataset:{field,...extra},type:'select-one',value,min:'',max:''}}),v=()=>elements.view.innerHTML,has=x=>assert.ok(v().includes(x),'missing '+x);
  return {document,ctx,store,reads,writes,elements,styles,events,click,change,v,has,downloads,mode:()=>document.documentElement.dataset.experience,scheme:()=>document.documentElement.dataset.scheme};
 }
@@ -103,21 +103,25 @@ for(const [cash,ratio,visible] of [[true,true,true],[false,true,true],[true,fals
 }
 console.log('PASS: combined trend chart, one visible series family, independent view settings, local navigation preference, legacy unchanged, widget visibility migration');
 
-// Desktop calendar and the responsive dashboard stack share the original period model.
+// Desktop calendar and the compact responsive dashboard share the original period model.
 const dateUi=boot({store:new Map([[LK,ledger],[DK,JSON.stringify({desktop:'analytics',phone:'analytics'})]])});
 const top=()=>dateUi.elements.top.innerHTML;
 assert.ok(top().includes('data-field="asOfYear"'));assert.ok(top().includes('data-field="asOf"'));
 assert.equal((top().match(/class="report-month-choice/g)||[]).length,12);assert.match(top(),/data-value="2026-03" aria-pressed="true"/);assert.match(top(),/data-value="2026-04" aria-pressed="false"[^>]*disabled/);
-assert.match(dateUi.v(),/class="analytics-band"><div class="analytics-stack"><div class="dashboard-widget widget-trend"[\s\S]*?<div class="dashboard-widget widget-goals"[\s\S]*?<div class="dashboard-widget widget-categories"/);
+assert.match(dateUi.v(),/class="dashboard-widget widget-trend"[\s\S]*?<div class="dashboard-widget widget-categories"[\s\S]*?<div class="dashboard-widget widget-goals"[\s\S]*?<div class="dashboard-widget widget-opportunities"/);dateUi.has('category-mix-compact');assert.ok(!dateUi.v().includes('analytics-stack'));
 dateUi.click('chart-month','2026-02');assert.ok(top().includes('Clear Feb 2026 focus'));dateUi.click('as-of-month','2026-01');assert.ok(!top().includes('Clear Feb 2026 focus'));assert.match(top(),/data-value="2026-01" aria-pressed="true"/);
 assert.equal(JSON.parse(dateUi.store.get(LK)).report.asOf,'2026-01');dateUi.change('asOfYear','2025');assert.match(top(),/data-value="2025-01" aria-pressed="true"/);
 dateUi.click('as-of-month','2025-12');dateUi.change('asOfYear','2026');assert.match(top(),/data-value="2026-03" aria-pressed="true"/);assert.equal(JSON.parse(dateUi.store.get(LK)).report.period,'YTD');
 dateUi.change('asOf','2025-02');assert.match(top(),/data-value="2025-02" aria-pressed="true"/);dateUi.click('as-of-month','2026-03');assert.match(top(),/data-value="2026-03" aria-pressed="true"/);
 dateUi.click('nav','Settings');assert.ok(!top().includes('report-date-strip'));dateUi.click('nav','Overview');
-const oldDefault=['kpis','health','trend','categories','trends','goals','opportunities','ratios','merchants'].map(id=>({id,enabled:true}));
-const defaultMigration=boot({store:new Map([[LK,ledger],[DK,JSON.stringify({desktop:'analytics',widgets:{analytics:oldDefault}})]])});defaultMigration.has('analytics-stack');assert.ok(defaultMigration.v().indexOf('data-widget="goals"')<defaultMigration.v().indexOf('data-widget="categories"'));
+for(const ids of [['kpis','health','trend','categories','trends','goals','opportunities','ratios','merchants'],['kpis','health','trend','goals','categories','trends','opportunities','ratios','merchants']]){
+ const migrated=boot({store:new Map([[LK,ledger],[DK,JSON.stringify({desktop:'analytics',widgets:{analytics:ids.map(id=>({id,enabled:true}))}})]])});assert.ok(migrated.v().indexOf('data-widget="categories"')<migrated.v().indexOf('data-widget="goals"'));assert.ok(migrated.v().indexOf('data-widget="goals"')<migrated.v().indexOf('data-widget="opportunities"'));
+}
+const mix=vm.runInContext('__testMix(Array.from({length:8},(_,i)=>({name:"Category "+(i+1),total:800-i*100})),3600,6,true)',dateUi.ctx);
+assert.match(mix,/category-mix-compact/);assert.equal((mix.match(/class="mix-row"/g)||[]).length,6);assert.match(mix,/Other categories<\/span><b>\$3<\/b>/);assert.match(mix,/Explore 2 other categories/);
+
 const custom=boot({store:new Map([[LK,ledger],[DK,JSON.stringify({desktop:'analytics',widgets:{analytics:[{id:'trends',enabled:true},{id:'goals',enabled:true},{id:'health',enabled:true},{id:'trend',enabled:false}]}})]])});assert.ok(custom.v().indexOf('data-widget="trends"')<custom.v().indexOf('data-widget="goals"'));assert.ok(!custom.v().includes('data-widget="trend"'));
-console.log('PASS: as-of month and year, latest, disabled out-of-range dates, matched period persistence, focus clearing, desktop stack, migration of only previous default order');
+console.log('PASS: as-of month and year, latest, disabled out-of-range dates, matched period persistence, focus clearing, compact donut placement, other categories, migrations of previous default orders');
 
 (async()=>{
  const csvHeader='Account Number,Transaction Description,Transaction Date,Transaction Type,Transaction Amount,Balance';
