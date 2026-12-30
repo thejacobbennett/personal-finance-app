@@ -339,8 +339,8 @@ input[type=color]{height:42px;padding:5px;cursor:pointer}.settings-grid .actions
 /* Accessible dark scheme applies equally to every mode, including legacy screens. */
 :root[data-scheme="dark"]{color-scheme:dark}
 :root[data-scheme="dark"] .sidebar{border-right:1px solid #ffffff14}
-:root[data-scheme="dark"] button:not(.primary):not(.health-card):not(.widget-switch):not(.legend-switch):not(.nav button):not(.mobile-nav button):not(.trend-tabs button),:root[data-scheme="dark"] input,:root[data-scheme="dark"] select,:root[data-scheme="dark"] textarea{color:var(--ink);background-color:var(--panel);border-color:var(--line)}
-:root[data-scheme="dark"] button:not(.primary):not(.health-card):not(.nav button):not(.mobile-nav button):not(.trend-tabs button):hover{background-color:var(--soft)}
+:root[data-scheme="dark"] button:not(.primary):not(.health-card):not(.widget-switch):not(.legend-switch):not(.nav button):not(.mobile-nav button):not(.trend-tabs button):not(.report-month-buttons button),:root[data-scheme="dark"] input,:root[data-scheme="dark"] select,:root[data-scheme="dark"] textarea{color:var(--ink);background-color:var(--panel);border-color:var(--line)}
+:root[data-scheme="dark"] button:not(.primary):not(.health-card):not(.nav button):not(.mobile-nav button):not(.trend-tabs button):not(.report-month-buttons button):hover{background-color:var(--soft)}
 :root[data-scheme="dark"] button.text-action,:root[data-scheme="dark"] button.focus-link,:root[data-scheme="dark"] .matrix-value:hover{color:var(--accent)}
 :root[data-scheme="dark"] button.active:not(.primary){background:var(--soft);color:var(--accent);border-color:var(--accent)}
 :root[data-scheme="dark"] .card,:root[data-scheme="dark"] .modal,:root[data-scheme="dark"] .chart-tooltip,:root[data-scheme="dark"] .mobile-nav{background:var(--panel);color:var(--ink);border-color:var(--line)}
@@ -564,3 +564,60 @@ input[type=color]{height:42px;padding:5px;cursor:pointer}.settings-grid .actions
 :root[data-scheme="dark"] .trend-tabs button:not(.primary){background:transparent;border-color:transparent;color:var(--muted)}
 :root[data-scheme="dark"] .trend-tabs button:not(.primary):not(.active):hover{background:var(--soft)}
 :root[data-scheme="dark"] .trend-tabs button.active:not(.primary){background:#496474;background:color-mix(in srgb,var(--accent) 40%,var(--panel));border-color:var(--accent);color:var(--ink)}
+
+
+/* Desktop reporting calendar; retain the native month dropdown on smaller screens. */
+.report-date-strip{display:none}
+@media(min-width:1051px){
+ .top-controls>.as-of-compact{display:none}
+ .report-date-strip{grid-column:1/-1;display:grid;grid-template-columns:minmax(82px,auto) minmax(0,1fr) auto;align-items:end;gap:10px;min-width:0}
+ .report-year,.report-month-group{display:flex;flex-direction:column;gap:4px;min-width:0}
+ .report-year,.report-date-label{font-size:11px;font-weight:650;color:var(--muted)}
+ .report-year select{min-width:82px;height:42px;width:100%}
+ .report-month-buttons{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;border:1px solid var(--line);background:var(--panel);padding:3px;border-radius:10px;min-width:0}
+ .report-month-buttons .report-month-choice{min-width:0;padding:8px 2px;min-height:34px;border-radius:6px;border:1px solid transparent;font-size:12px;font-weight:650;color:var(--muted);background:transparent;white-space:nowrap;text-align:center}
+ .report-month-buttons .report-month-choice:not(:disabled):not(.active):hover{background:var(--soft);color:var(--ink)}
+ .report-month-buttons .report-month-choice.active{background:#e1efe9;background:color-mix(in srgb,var(--accent) 17%,white);border-color:var(--accent);color:var(--accent)}
+ :root[data-scheme="dark"] .report-month-buttons .report-month-choice.active{background:#496474;background:color-mix(in srgb,var(--accent) 40%,var(--panel));border-color:var(--accent);color:var(--ink)}
+ .report-month-buttons .report-month-choice:disabled{opacity:.35}
+ .report-latest{height:42px;min-width:70px}
+}
+/* Analytics: even rows, a useful two-card stack, and no orphaned half-width cards. */
+.analytics-dashboard{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+.analytics-dashboard>.widget-full,.analytics-band{grid-column:1/-1}
+.analytics-band{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch;min-width:0}
+.analytics-stack{display:grid;grid-template-rows:auto 1fr;gap:16px;min-width:0}
+.analytics-band>.widget-categories>.card{display:flex;flex-direction:column}
+.analytics-band>.widget-categories .category-mix{display:grid;grid-template-rows:auto minmax(0,1fr) auto;flex:1;min-height:0}
+.analytics-band>.widget-categories .mix-list{grid-auto-rows:minmax(40px,1fr);align-content:stretch}
+.analytics-band>.widget-categories .category-mix-top{justify-content:center;padding:12px 0 5px}
+.analytics-band>.widget-categories .mix-ring{width:clamp(152px,14vw,190px);height:clamp(152px,14vw,190px)}
+.analytics-stack>.widget-goals .goal-progress-card{padding:10px 0}
+.analytics-stack>.widget-goals .goal-progress-card:first-child{padding-top:3px}
+.analytics-stack>.widget-goals .goal-meter{margin-top:8px}
+.analytics-stack>.widget-goals .goal-next{margin-top:8px}
+.analytics-stack>.widget-goals .goal-actions{margin-top:7px}
+@media(max-width:1050px){
+ .analytics-dashboard{grid-template-columns:minmax(0,1fr)}
+ .analytics-band,.analytics-stack{display:contents}
+ .analytics-band>.widget-categories>.card{display:block}
+ .analytics-band>.widget-categories .category-mix{display:grid;grid-template-rows:auto}
+ .analytics-band>.widget-categories .mix-list{grid-auto-rows:auto}
+ .analytics-band>.widget-categories .category-mix-top{justify-content:flex-start;padding:0}
+ .analytics-band>.widget-categories .mix-ring{width:152px;height:152px}
+}
+@media(max-width:720px){.analytics-band>.widget-categories .mix-ring{width:125px;height:125px}}
+
+
+.capital-one-current,.capital-one-preview{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--bg);min-width:0}
+.capital-one-current{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.capital-one-current>div,.capital-one-preview>div:first-child{display:grid;gap:5px;min-width:0}
+.capital-one-current strong,.capital-one-preview strong{font-size:24px;letter-spacing:-.5px;color:var(--ink);font-variant-numeric:tabular-nums}
+.capital-one-file{display:grid;gap:8px;margin:12px 0;padding:12px;text-align:left}
+.capital-one-file label{font-size:13px;color:var(--ink);font-weight:650}
+.capital-one-file input{max-width:100%;min-width:0}
+.capital-one-preview{margin:12px 0;border-color:var(--accent)}
+.capital-one-history{min-width:0}
+.capital-one-history h3{margin:4px 0 10px}
+.capital-one-history details{margin-top:12px}
+@media(max-width:720px){.capital-one-current strong,.capital-one-preview strong{font-size:21px}.capital-one-file input{font-size:12px}.capital-one-current{padding:10px;gap:8px}}

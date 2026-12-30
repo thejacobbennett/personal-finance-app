@@ -102,3 +102,38 @@ for(const [cash,ratio,visible] of [[true,true,true],[false,true,true],[true,fals
  assert.ok(!migrated.v().includes('Show Spending-to-income ratio'));
 }
 console.log('PASS: combined trend chart, one visible series family, independent view settings, local navigation preference, legacy unchanged, widget visibility migration');
+
+// Desktop calendar and the responsive dashboard stack share the original period model.
+const dateUi=boot({store:new Map([[LK,ledger],[DK,JSON.stringify({desktop:'analytics',phone:'analytics'})]])});
+const top=()=>dateUi.elements.top.innerHTML;
+assert.ok(top().includes('data-field="asOfYear"'));assert.ok(top().includes('data-field="asOf"'));
+assert.equal((top().match(/class="report-month-choice/g)||[]).length,12);assert.match(top(),/data-value="2026-03" aria-pressed="true"/);assert.match(top(),/data-value="2026-04" aria-pressed="false"[^>]*disabled/);
+assert.match(dateUi.v(),/class="analytics-band"><div class="analytics-stack"><div class="dashboard-widget widget-trend"[\s\S]*?<div class="dashboard-widget widget-goals"[\s\S]*?<div class="dashboard-widget widget-categories"/);
+dateUi.click('chart-month','2026-02');assert.ok(top().includes('Clear Feb 2026 focus'));dateUi.click('as-of-month','2026-01');assert.ok(!top().includes('Clear Feb 2026 focus'));assert.match(top(),/data-value="2026-01" aria-pressed="true"/);
+assert.equal(JSON.parse(dateUi.store.get(LK)).report.asOf,'2026-01');dateUi.change('asOfYear','2025');assert.match(top(),/data-value="2025-01" aria-pressed="true"/);
+dateUi.click('as-of-month','2025-12');dateUi.change('asOfYear','2026');assert.match(top(),/data-value="2026-03" aria-pressed="true"/);assert.equal(JSON.parse(dateUi.store.get(LK)).report.period,'YTD');
+dateUi.change('asOf','2025-02');assert.match(top(),/data-value="2025-02" aria-pressed="true"/);dateUi.click('as-of-month','2026-03');assert.match(top(),/data-value="2026-03" aria-pressed="true"/);
+dateUi.click('nav','Settings');assert.ok(!top().includes('report-date-strip'));dateUi.click('nav','Overview');
+const oldDefault=['kpis','health','trend','categories','trends','goals','opportunities','ratios','merchants'].map(id=>({id,enabled:true}));
+const defaultMigration=boot({store:new Map([[LK,ledger],[DK,JSON.stringify({desktop:'analytics',widgets:{analytics:oldDefault}})]])});defaultMigration.has('analytics-stack');assert.ok(defaultMigration.v().indexOf('data-widget="goals"')<defaultMigration.v().indexOf('data-widget="categories"'));
+const custom=boot({store:new Map([[LK,ledger],[DK,JSON.stringify({desktop:'analytics',widgets:{analytics:[{id:'trends',enabled:true},{id:'goals',enabled:true},{id:'health',enabled:true},{id:'trend',enabled:false}]}})]])});assert.ok(custom.v().indexOf('data-widget="trends"')<custom.v().indexOf('data-widget="goals"'));assert.ok(!custom.v().includes('data-widget="trend"'));
+console.log('PASS: as-of month and year, latest, disabled out-of-range dates, matched period persistence, focus clearing, desktop stack, migration of only previous default order');
+
+(async()=>{
+ const csvHeader='Account Number,Transaction Description,Transaction Date,Transaction Type,Transaction Amount,Balance';
+ const fixtureRows=['9999999999994321,Sample interest,03/31/26,Credit,50.00,1550.00','9999999999994321,Sample deposit,03/31/26,Credit,500.00,1500.00','9999999999994321,Sample withdrawal,02/01/26,Debit,100.00,1000.00','9999999999994321,Opening deposit,01/31/26,Credit,100.00,1100.00'];
+ const csv=[csvHeader,...fixtureRows].join('\n'),upload=async(app,body=csv,id='capital-one-input')=>app.events.change({target:{id,dataset:{},files:[{name:'synthetic.csv',text:async()=>body}]}});
+ const m=vm.runInContext('Model',dateUi.ctx),parsed=m.parseCapitalOneSavings(csv);assert.equal(parsed.rows,4);assert.equal(parsed.history.length,3);assert.equal(parsed.latest.balanceCents,155000);assert.equal(parsed.latest.date,'2026-03-31');assert.equal(parsed.accountSuffix,'4321');assert.equal(parsed.warnings.length,0);
+ assert.equal(m.parseCapitalOneSavings([csvHeader,...fixtureRows.slice().reverse()].join('\n')).latest.balanceCents,155000);
+ assert.throws(()=>m.parseCapitalOneSavings(csv.replace('9999999999994321,Sample deposit','9999999999998765,Sample deposit')),/single savings account/);
+ assert.throws(()=>m.parseCapitalOneSavings(csv.replace('1550.00','999.99')),/Same-day/);
+ assert.ok(m.isCapitalOneSavings(csv));assert.equal(m.mergeSavingsHistory(parsed.history,parsed.history).unchanged,3);
+ const savingsUi=boot();savingsUi.click('nav','Growth');savingsUi.has('Capital One savings');savingsUi.has('id="capital-one-input"');await upload(savingsUi);savingsUi.has('Confirm import');savingsUi.has('$1,550.00');assert.equal(savingsUi.store.get(LK),ledger,'preview does not change saved data');
+ savingsUi.click('confirm-capital-one');let state=JSON.parse(savingsUi.store.get(LK));assert.equal(state.savings.balance,1550);assert.equal(state.savings.balanceAsOf,'2026-03-31');assert.equal(state.savings.balanceSource,'capitalOne');assert.equal(state.savings.capitalOne.history.length,3);assert.deepEqual(state.rows,rows);assert.deepEqual(state.goals,JSON.parse(ledger).goals);assert.ok(!savingsUi.store.get(LK).includes('9999999999994321'));assert.ok(!savingsUi.store.get(LK).includes('Sample interest'));savingsUi.has('Recorded balance history');savingsUi.has('Capital One balance');savingsUi.has('All imported balance dates');savingsUi.has('Capital One · Mar 31, 2026');
+ savingsUi.click('nav','Imports');await upload(savingsUi,csv,'import-input');savingsUi.has('0 new balance dates');savingsUi.click('confirm-capital-one');state=JSON.parse(savingsUi.store.get(LK));assert.equal(state.savings.capitalOne.history.length,3);
+ savingsUi.click('nav','Growth');await savingsUi.events.change({target:{dataset:{field:'savings.balance'},type:'number',value:'2000',min:'0',max:''}});state=JSON.parse(savingsUi.store.get(LK));assert.equal(state.savings.balanceSource,'manual');
+ // Independent of the real machine clock: simulate a newer confirmed balance explicitly.
+ state.savings.balanceAsOf='2026-04-01';const newer=boot({store:new Map([[LK,JSON.stringify(state)]])});newer.click('nav','Growth');await upload(newer);newer.has('Only the imported balance history will be updated');newer.click('confirm-capital-one');state=JSON.parse(newer.store.get(LK));assert.equal(state.savings.balance,2000);assert.equal(state.savings.balanceSource,'manual');
+ const before=newer.store.get(LK);await upload(newer);newer.click('cancel-capital-one');assert.equal(newer.store.get(LK),before);
+ console.log('PASS: Capital One file format, same-day order, account validation, preview, balance update, repeat import, preservation of newer manual balance, isolation from ledger and goals');
+})().catch(e=>{console.error(e);process.exitCode=1});

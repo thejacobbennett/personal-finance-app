@@ -21,6 +21,33 @@ function classify(raw,memo,type,amount,source,history){
  if(amount>0&&/payroll/.test(text))return {...base,category:'Income',sub:'Other payroll',flow:'Income',kind:'Non-spending',review:true};
  return base;
 }
+// Capital One exports contain a running savings balance, not a second spending ledger.
+const capitalOneColumns=['account number','transaction description','transaction date','transaction type','transaction amount','balance'];
+function capitalOneHeader(rows){return rows.findIndex(r=>capitalOneColumns.every(k=>r.map(norm).includes(k)))}
+function isCapitalOneSavings(text){return capitalOneHeader(csv(text))>=0}
+function savingsCents(raw){const v=String(raw??'').trim().replace(/[$,]/g,'').replace(/^\((.+)\)$/,'-$1');if(!/^-?\d+(?:\.\d{1,2})?$/.test(v))throw Error('invalid amount or balance');const n=Math.round(Number(v)*100);if(!Number.isSafeInteger(n))throw Error('invalid amount or balance');return n}
+function savingsBalanceHistory(history){const byDate=new Map();for(const h of Array.isArray(history)?history:[])if(validDate(h?.date)&&Number.isSafeInteger(h.balanceCents)&&h.balanceCents>=0)byDate.set(h.date,{date:h.date,balanceCents:h.balanceCents});return [...byDate.values()].sort((a,b)=>a.date.localeCompare(b.date))}
+function mergeSavingsHistory(old,incoming){const byDate=new Map(savingsBalanceHistory(old).map(h=>[h.date,h]));let added=0,updated=0,unchanged=0;for(const h of savingsBalanceHistory(incoming)){const prior=byDate.get(h.date);if(!prior)added++;else if(prior.balanceCents!==h.balanceCents)updated++;else unchanged++;byDate.set(h.date,h)}return {history:savingsBalanceHistory([...byDate.values()]),added,updated,unchanged}}
+function parseCapitalOneSavings(text){
+ const all=csv(text),i=capitalOneHeader(all);if(i<0)throw Error('Choose a Capital One activity CSV with Transaction Date, Transaction Type, Transaction Amount and Balance.');
+ const h=all[i].map(norm),rows=[],accounts=new Set();
+ for(let j=i+1;j<all.length;j++){const r=all[j];if(r.every(v=>!v.trim()))continue;try{
+  const o=Object.fromEntries(h.map((k,n)=>[k,r[n]??''])),d=date(o['transaction date']),type=norm(o['transaction type']),account=o['account number'].trim(),amount=savingsCents(o['transaction amount']),balanceCents=savingsCents(o.balance);
+  if(!validDate(d)||!account||!['credit','debit'].includes(type)||balanceCents<0)throw Error('invalid account, date, transaction type or savings balance');
+  accounts.add(account);rows.push({date:d,amount:type==='debit'?-Math.abs(amount):Math.abs(amount),balanceCents});
+ }catch(e){throw Error('Row '+(j+1)+': '+e.message)}}
+ if(!rows.length)throw Error('The file contains no savings activity.');if(accounts.size!==1)throw Error('Export a single savings account at a time.');
+ const asc=rows.every((r,n)=>!n||r.date>=rows[n-1].date),desc=rows.every((r,n)=>!n||r.date<=rows[n-1].date);
+ if(!asc&&!desc)throw Error('Use the original Capital One date-sorted CSV, so the last balance of each date can be identified.');
+ const score=rs=>rs.slice(1).filter((r,n)=>r.balanceCents-rs[n].balanceCents===r.amount).length;
+ const forward=score(rows),reverse=score(rows.slice().reverse());
+ if(asc&&desc&&forward===reverse&&new Set(rows.map(r=>r.balanceCents)).size>1)throw Error('Could not identify the closing balance for the repeated transaction date. Use the original complete export.');
+ const chronological=desc&&(!asc||reverse>=forward)?rows.slice().reverse():rows,snapshotMap=new Map(),warnings=[];
+ let gaps=0;for(let n=0;n<chronological.length;n++){const r=chronological[n],prev=chronological[n-1];if(prev&&r.balanceCents-prev.balanceCents!==r.amount){if(prev.date===r.date)throw Error('Same-day activity does not reconcile. Use the complete original export.');gaps++}snapshotMap.set(r.date,{date:r.date,balanceCents:r.balanceCents})}
+ if(gaps)warnings.push(gaps+' balance transition'+(gaps===1?'':'s')+' did not reconcile. Reported balances are retained; no missing transactions are inferred.');
+ const history=savingsBalanceHistory([...snapshotMap.values()]),accountSuffix=[...accounts][0].replace(/\D/g,'').slice(-4);
+ return {history,accountSuffix:accountSuffix.length===4?accountSuffix:'',latest:history.at(-1),rows:rows.length,warnings}
+}
 function parseImport(text,history=[]){let all=csv(text),i=all.findIndex(r=>r.includes('Transaction ID')&&r.includes('Budget month')||r.includes('Transaction Number')&&r.includes('Amount Debit')||r.includes('Transaction Date')&&r.includes('Amount')&&r.includes('Type'));if(i<0)throw Error('Unsupported CSV. Use the categorized export, checking CSV, or Chase activity CSV.');let h=all[i],canonical=h.includes('Budget month'),chase=h.includes('Type')&&!canonical,rows=[],errors=[];for(let j=i+1;j<all.length;j++){let obj=Object.fromEntries(h.map((k,kindex)=>[k,all[j][kindex]??'']));try{
  let source=canonical?obj.Source:chase?'Chase':'Checking',d=date(canonical?obj['Transaction date']:chase?obj['Transaction Date']:obj.Date),post=date(canonical?obj['Post date']:chase?obj['Post Date']:obj.Date)||d,raw=canonical?obj['Source description']:obj.Description,memo=canonical?obj['Source memo']:obj.Memo,amount=canonical?C(obj['Signed amount']):chase?C(obj.Amount):C(obj['Amount Debit'])+C(obj['Amount Credit']);
  if(!source||!validDate(d)||!validDate(post)||!Number.isSafeInteger(amount)||!raw)throw Error('invalid date, source, amount or description');
@@ -292,5 +319,5 @@ function expenseProjectionValues(keys,values,buckets,mode='level',actual=[]){
 function seriesExtrema(values){const valid=values.map((v,i)=>({v,i})).filter(x=>finite(x.v));if(valid.length<2)return {high:-1,low:-1};let high=valid[0],low=valid[0];for(const x of valid){if(x.v>high.v)high=x;if(x.v<low.v)low=x}return high.v===low.v?{high:-1,low:-1}:{high:high.i,low:low.i}}
 function compareSeries(values,references,relative=false){return values.map((v,i)=>Number.isFinite(v)&&Number.isFinite(references[i])&&(!relative||references[i]>0)?relative?(v-references[i])/references[i]:v-references[i]:null)}
 
-return {expenseTrendProjection,expenseProjectionValues,shiftMonth,monthRange,periodKeys,priorPeriodKeys,monthlyStats,periodSummary,comparisonKeys,comparisonValues,rollingMonthlyValues,trendHistoryKeys,cadenceMonths,calendarBuckets,bucketSeries,bucketComparisonValues,bucketRollingValues,seriesExtrema,compareSeries,householdPlan,balancePlan,merchantIdentity,merchantAnalysis,recurringDiscretionaryMerchants,protectionKey,trendValues,chartDomain,C,money,exact,month,norm,date,goalHistory,recordGoalBalance,goalProgress,spend,inc,regular,sum,csv,fingerprint,parseImport,merge,metrics,group,payment,growth,monthsTo,forecast};
+return {expenseTrendProjection,expenseProjectionValues,shiftMonth,monthRange,periodKeys,priorPeriodKeys,monthlyStats,periodSummary,comparisonKeys,comparisonValues,rollingMonthlyValues,trendHistoryKeys,cadenceMonths,calendarBuckets,bucketSeries,bucketComparisonValues,bucketRollingValues,seriesExtrema,compareSeries,householdPlan,balancePlan,merchantIdentity,merchantAnalysis,recurringDiscretionaryMerchants,protectionKey,trendValues,chartDomain,C,money,exact,month,norm,date,goalHistory,recordGoalBalance,goalProgress,spend,inc,regular,sum,csv,fingerprint,parseImport,isCapitalOneSavings,parseCapitalOneSavings,savingsBalanceHistory,mergeSavingsHistory,merge,metrics,group,payment,growth,monthsTo,forecast};
 })(); if(typeof module!=='undefined')module.exports=Model;
