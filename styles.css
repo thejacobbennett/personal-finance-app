@@ -516,3 +516,42 @@ input[type=color]{height:42px;padding:5px;cursor:pointer}.settings-grid .actions
 .goal-history-track{height:8px;background:var(--line);border-radius:6px;overflow:hidden}
 .goal-history-track i{display:block;height:100%;background:var(--accent);border-radius:6px}
 @media(max-width:720px){.goal-intro{align-items:flex-start;flex-direction:column;gap:8px}.goal-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.goal-progress-card{padding:12px 0}.goal-percent{font-size:21px}.goal-actions .primary{flex:1}.goal-history .table th,.goal-history .table td{padding:7px 4px;font-size:11px}}
+
+/* One readable cash equation, with a richer set of period comparisons in Analytics. */
+.cash-equation{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:clamp(6px,1.65vw,22px);align-items:start;margin-top:13px}
+.cash-equation-item{display:grid;gap:5px;min-width:0}
+.cash-equation-item>span{font-size:12px;color:var(--muted);font-weight:650;line-height:1.2}
+.cash-equation-item>b{display:block;font-size:clamp(19px,2.8vw,34px);letter-spacing:-.8px;line-height:1.15;font-variant-numeric:tabular-nums;overflow-wrap:normal}
+.cash-operator{align-self:start;margin-top:15px;font-size:29px;line-height:1.2;font-weight:500;color:var(--muted);text-align:center}
+.cash-equation-compare{color:var(--muted);font-size:11px;line-height:1.4;min-width:0;overflow-wrap:anywhere}
+.cash-equation-compare .kpi-compare,.cash-ratio-compare .kpi-compare{display:inline;margin:0;padding:0;border:0;font-size:inherit;line-height:inherit}
+.cash-summary-analytics .essential-cash-heading>span{font-weight:500}
+.cash-ratio-row{display:flex;align-items:baseline;justify-content:space-between;gap:7px 16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:10px}
+.cash-ratio-main{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-weight:600}
+.cash-ratio-main strong{font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums}
+.cash-ratio-main .negative{color:var(--danger)}
+.cash-ratio-smoothed{font-size:11px;font-weight:500}
+.cash-ratio-compare{font-size:11px;overflow-wrap:anywhere}
+.cash-summary-analytics .essential-small{margin-top:5px}
+.analytics-dashboard>.widget-trend .mini-bars{height:145px}
+.mini-month.selected{background:var(--soft);outline:1px solid var(--accent)}
+.mini-month.missing{opacity:.72}
+.mini-bars{position:relative;display:block;border-bottom:0;min-width:0}
+.mini-bars:after{content:"";position:absolute;left:0;right:0;top:var(--mini-zero,100%);border-top:1px solid var(--line)}
+.mini-bars i{position:absolute;width:37%;max-width:24px;min-height:0;border-radius:3px 3px 0 0}
+.mini-bars .mini-income{right:51%}.mini-bars .mini-spend{left:51%}
+.mini-empty{position:absolute;top:46%;left:0;right:0;color:var(--muted);text-align:center;font-size:11px}
+.mini-note{margin:4px 0 0}
+@media(max-width:720px){
+ .cash-equation{gap:4px;margin-top:12px}
+ .cash-equation-item{gap:5px}
+ .cash-equation-item>span{font-size:10px;line-height:1.25}
+ .cash-equation-item>b{font-size:clamp(13px,4.25vw,22px);letter-spacing:-.5px;white-space:nowrap}
+ .cash-operator{font-size:17px;margin-top:14px}
+ .cash-equation-compare{font-size:9px;line-height:1.4}
+ .cash-ratio-row{margin-top:8px;font-size:11px;gap:4px 8px}
+ .cash-ratio-main{gap:5px}.cash-ratio-main strong{font-size:14px}.cash-ratio-smoothed,.cash-ratio-compare{font-size:10px}
+ .analytics-dashboard>.widget-trend .mini-bars{height:112px}
+ .mini-month small{font-size:10px;white-space:nowrap}
+}
+@media(max-width:350px){.cash-equation-item>b{font-size:clamp(12px,4vw,14px)}.cash-operator{font-size:15px}.cash-equation-compare{font-size:9px}.cash-summary-analytics .essential-cash-heading>span{font-size:9px}}

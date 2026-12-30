@@ -61,3 +61,18 @@ submitGoal('goal-checkin-form',{balance:'22500',date:dateString});persisted=JSON
 const reopened=boot({store:goalsUi.store,width:390});reopened.click('health-goals','Plan');reopened.has('$22,500 of $65,000');reopened.has('Balance history · 1 check-in');
 goalsUi.click('nav','Settings');goalsUi.has('Optional tools');goalsUi.has('Open housing research');goalsUi.click('nav','Housing');goalsUi.has('Mortgage rates');
 console.log('PASS: existing goal history starts empty, goal check-in form, milestone, housing hidden from both navigations but preserved in settings');
+
+// Analytics uses the same cash equation as Essential, with period-specific comparisons.
+const cashUi=boot();cashUi.change('experience-mode','analytics');
+const cashHeader=()=>cashUi.v().match(/<section class="card essential-cash compact-cash cash-summary[\s\S]*?<\/section>/)?.[0]||'';
+let header=cashHeader();assert.ok(header.includes('cash-summary-analytics'));assert.match(header,/Money in[\s\S]*?\$6,000[\s\S]*?aria-label="minus">−[\s\S]*?Money spent[\s\S]*?\$3,270[\s\S]*?aria-label="equals">=[\s\S]*?Cash margin[\s\S]*?\$2,730/);
+assert.equal((header.match(/Prior YTD:/g)||[]).length,4);assert.ok(header.includes('Spending / income'));assert.ok(header.includes('54.5%'));assert.ok(header.includes('+1.0 pp'));assert.ok(!cashUi.v().includes('Living within means'));cashUi.has('data-health="Spending plan"');cashUi.has('data-health="Savings goals"');cashUi.has('data-health="Emergency buffer"');
+const mini=()=>cashUi.v().match(/<div class="dashboard-widget widget-trend"[\s\S]*?<div class="dashboard-widget/)?.[0]||'';
+assert.ok(cashUi.v().indexOf('data-widget="trend"')<cashUi.v().indexOf('data-widget="cash"'));assert.equal((mini().match(/data-act="chart-month"/g)||[]).length,6);assert.ok(mini().includes('Oct 25'));assert.ok(mini().includes('Mar 26'));assert.ok(mini().includes('no data'));
+cashUi.change('period','MTD');header=cashHeader();assert.ok(header.includes('Same month last year'));assert.ok(header.includes('$2,000'));assert.ok(header.includes('$1,090'));assert.ok(header.includes('$910'));
+cashUi.change('period','R12');header=cashHeader();assert.ok(header.includes('Prior rolling 12 months'));assert.ok(header.includes('insufficient recorded months'));
+cashUi.click('chart-month','2026-02');header=cashHeader();assert.ok(header.includes('Focused month'));assert.ok(header.includes('Same month last year'));assert.ok(header.includes('$910'));assert.match(mini(),/aria-pressed="true" aria-label="Feb 2026:/);
+cashUi.click('chart-month','2026-02');assert.ok(cashHeader().includes('Rolling 12 months'));cashUi.click('health-plan','Plan');cashUi.has('Monthly category targets');cashUi.has('Income & spending plan');
+const oldWidgets=boot({store:new Map([[LK,ledger],[DK,JSON.stringify({desktop:'analytics',widgets:{analytics:[{id:'kpis',enabled:true},{id:'health',enabled:true},{id:'cash',enabled:true},{id:'categories',enabled:false}]}})]])});assert.ok(oldWidgets.v().indexOf('data-widget="trend"')<oldWidgets.v().indexOf('data-widget="cash"'));assert.ok(!oldWidgets.v().includes('data-widget="categories"'));
+const emptyCash=boot({store:new Map()});emptyCash.change('experience-mode','analytics');assert.ok(emptyCash.v().includes('Build your plan'));assert.ok(emptyCash.v().includes('insufficient recorded months'));
+console.log('PASS: cash equation, prior-period and focused-month comparisons, spending ratio, plan alignment, six calendar months, customizable widget migration, safe empty state');
