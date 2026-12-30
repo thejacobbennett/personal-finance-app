@@ -19,9 +19,22 @@ Use the **Experience** selector at the top of any page. Existing households defa
 
 ### Mobile navigation and spending drivers
 
-On a phone, open the persistent top-left navigation menu to access every page. Essential uses a compact money-in, money-spent and cash-margin summary rather than a large hero card.
+On a phone, open the persistent top-left navigation menu to access the seven core pages. Housing research has been moved to **Settings → Optional tools**; saved housing settings are retained. Essential uses a compact money-in, money-spent and cash-margin summary rather than a large hero card.
 
 **What’s driving the increase** separates three views: merchant-level increases versus the configured healthy benchmark, recent category spending versus current plan targets, and recurring discretionary merchants (purchases in at least two completed months, ranked by net monthly spending). Desktop displays these side by side; mobile uses a compact three-way selector. The recurring analysis excludes protected and essential categories and inconsistent flexible classifications. Each listed merchant and category opens the corresponding transactions. Merchant totals and category overruns overlap and should not be added as savings.
+
+### Mobile and dark mode
+
+The fictional Morgan household is shown in all screenshots. Light and dark modes work across every experience. [Open the phone-sized demo](https://thejacobbennett.github.io/personal-finance-app/?demo=1&preview=phone&experience=essential&scheme=light) or [try the dark phone preview](https://thejacobbennett.github.io/personal-finance-app/?demo=1&preview=phone&experience=essential&scheme=dark).
+
+<table>
+  <tr><td align="center"><strong>Essential · phone overview</strong></td><td align="center"><strong>Top-left navigation</strong></td><td align="center"><strong>Goals · phone dark mode</strong></td></tr>
+  <tr><td><img src="docs/screenshots/mobile-overview.jpg" alt="Mobile Essential overview, fictional data" width="245"></td><td><img src="docs/screenshots/mobile-navigation.jpg" alt="Mobile top-left menu, fictional household" width="245"></td><td><img src="docs/screenshots/mobile-goals-dark.jpg" alt="Mobile savings goal milestones and progress, dark mode, fictional data" width="245"></td></tr>
+</table>
+
+**Analytics · dark mode**
+
+![Desktop Analytics dark mode dashboard, fictional household](docs/screenshots/analytics-dark.jpg)
 
 ### Plan within your income
 
@@ -33,7 +46,7 @@ Data Explorer uses the selected reporting window and budget months, with the sam
 
 Tooltips open after a short intentional hover on chart points and category amounts. Matrix row labels and expansion controls do not trigger tooltips; plot backgrounds no longer produce hover popups. A short grace period lets the pointer travel to the drill-through action. Tapping a chart marker or amount opens detail directly.
 
-The screenshots below show the preserved Analytics (Legacy) reports.
+The Overview, Spending, Plan and Growth examples below illustrate the detailed Analytics (Legacy) reports.
 
 ## Overview
 ![Overview showing fictional demo data](docs/screenshots/overview.jpg)
@@ -49,7 +62,7 @@ The screenshots below show the preserved Analytics (Legacy) reports.
 ![Category drill-through and subcategory breakdown using fictional data](docs/screenshots/hierarchy.jpg)
 
 - Expand category and subcategory hierarchies, toggle chart legends, isolate a category and drill to its transactions. Select a category in Chart breakdown and choose Category total or Subcategories; hover a category legend (or tap its menu) for the same shortcuts. Non-flat lines mark the first highest and lowest visible point with red and green outlines while keeping the series fill.
-- Explore **Merchant analysis** from Spending or the Overview's Where spending adds up card. Rank merchants by net spending, purchase count, increased monthly spend versus the chosen healthy benchmark, or year-over-year increase; search specific merchants, compare average purchase size, and drill to their individual transactions. Reviewable scope excludes protected commitments (but is not a classification of all spending as waste). All spending includes commitments. Refunds reduce net spend and transfers are excluded. Merchant trends use the same independent history, grouping, comparison and drill-through controls as category charts. Prior-year changes compare the selected budget months with the corresponding months last year. If the final month is in progress, compare through the same recorded transaction-date day last year (rather than suppressing the comparison or treating the prior full month as equivalent); the displayed cutoff and clickable prior-year amount make the result auditable. Missing comparison months remain unavailable. Benchmark comparisons use observed completed months.
+- Explore **Merchant analysis** from Spending or the Overview's **What’s driving the increase** card. Rank merchants by net spending, purchase count, increased monthly spend versus the chosen healthy benchmark, or year-over-year increase; search specific merchants, compare average purchase size, and drill to their individual transactions. Reviewable scope excludes protected commitments (but is not a classification of all spending as waste). All spending includes commitments. Refunds reduce net spend and transfers are excluded. Merchant trends use the same independent history, grouping, comparison and drill-through controls as category charts. Prior-year changes compare the selected budget months with the corresponding months last year. If the final month is in progress, compare through the same recorded transaction-date day last year (rather than suppressing the comparison or treating the prior full month as equivalent); the displayed cutoff and clickable prior-year amount make the result auditable. Missing comparison months remain unavailable. Benchmark comparisons use observed completed months.
 - Import checking, credit card or previously categorized CSV files. Review potential duplicates and correct category, subcategory, flow, budget month and merchant.
 - Transfers and card payments are excluded from net spending; debt obligations and credit card interest are separately classified. Review ambiguous cases before relying on totals.
 - Request AI-assisted category/subcategory suggestions for review-flagged expenses. Suggestions are explicitly approved before updating records; the app reuses prior descriptions and human corrections during imports.
@@ -60,10 +73,15 @@ The screenshots below show the preserved Analytics (Legacy) reports.
 - Compare prior spending habits with current expenses; preserve protected commitments including new tuition or other recurring obligations.
 - Set category targets directly in the Plan tab; switch between targets, target tracking, spending changes, protected commitments and goals.
 - Select a healthy reference period (first 3, 4, 5, 6 or 9 months, or a custom date range). Recent spending uses completed observed months after the reference period, with the latest incomplete month excluded. Steady, Motivated and Aggressive recover 40%, 85% and 100% of the obligation-adjusted historical gap, respectively, subject to protected floors and custom budget overrides. Spending reductions are separate from net cash margin; they do not guarantee cash savings.
-- Savings goals use a target amount, a manually allocated starting balance, a planned monthly contribution and an assumed annual percentage yield (APY). Allocations do not move bank funds; avoid double-counting savings across goals.
-- Explore growth assumptions, recurring contributions, down-payment requirements, mortgage scenarios and dated market benchmarks. The listing search defaults to DeFuniak Springs, FL; legacy workspaces still using the previous exact default migrate on load. Listings are dated snapshots plus saved comparables, not live MLS data; Jackson metro prices remain a separately labeled comparison benchmark. Projections are hypothetical, not quotes or investment recommendations.
+- **Track actual savings progress.** In Essential, open Goals; in Analytics, choose Plan → Savings goals. Each goal displays a confirmed allocated balance, funded percentage, 25/50/75/100% milestones, next milestone amount, remaining savings, planned monthly contribution and an optional deadline.
+- Select **Update savings** to enter a dated confirmed balance. Check-ins record actual net balance change (including deposits, withdrawals, interest or corrections), not expected contributions, cash margin or bank transfers inferred from the ledger. Same-day check-ins replace the day's balance; existing goals without history begin at the first confirmed check-in. Expand **Balance history** for dated values and changes. The monthly balance-growth estimate uses elapsed days from the first to latest check-in and is shown after at least 30 days. History is stored in the same private household state and included in backups.
+- Forecasts are conditional on the planned contribution and assumed annual percentage yield (APY); the optional deadline indicates whether that modeled path is on pace. No funds are transferred. Do not count the same savings in multiple goals.
 
-![Savings growth and house-fund scenarios with fictional data](docs/screenshots/growth.jpg)
+![Detailed savings goal progress with confirmed balance history, fictional data and dark mode](docs/screenshots/goals-dark.jpg)
+
+- Explore growth assumptions and recurring contributions in Growth. Housing is no longer a main tab; open Settings → Optional tools → Housing research and affordability for down-payment requirements, mortgage scenarios and dated market benchmarks. The listing search defaults to DeFuniak Springs, FL; legacy workspaces still using the previous exact default migrate on load. Listings are dated snapshots plus saved comparables, not live MLS data; Jackson metro prices remain a separately labeled comparison benchmark. Projections are hypothetical, not quotes or investment recommendations.
+
+![Savings growth scenarios with fictional data](docs/screenshots/growth.jpg)
 
 ## Shared household and private data
 Select **Sign in / Import**, then choose **Create an account** or **Sign in**. Create an account with your email and password, confirm the password, verify the email using the link in your inbox, then return to the live app and sign in. If the confirmation link opens an unavailable localhost page, the verification may already have succeeded: return to the live app and sign in instead of registering again. The designated owner can invite members using their verified email; share the live app URL with the invitee. Invited members can edit the same household, and the owner can remove access. You can switch between accessible households. Invitations expire after 30 days and are not sent automatically by email.
@@ -93,6 +111,7 @@ node reporting.test.cjs
 node reporting-ui.test.cjs
 node cloud.test.cjs
 node settings.test.cjs
+node goal-progress.test.cjs
 ```
 
 GitHub Actions builds, tests and deploys the generated `index.html` only. Supabase migration files and the Edge Function source are in `supabase/`; configure Auth email verification and the live app redirect URL in the dashboard. In Authentication → URL Configuration, set the Site URL and add the exact production redirect URL: `https://thejacobbennett.github.io/personal-finance-app/`. Use a dedicated Supabase project, and replace the publishable project configuration for a separate deployment. The demo query parameter never reads or writes local ledger storage or accesses the database.
