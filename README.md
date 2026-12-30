@@ -6,16 +6,30 @@ A personal finance workspace for understanding spending, comparing income and ex
 
 ## Choose your experience
 
-One shared ledger, one set of category assignments, one set of financial calculations, four ways to work.
+One shared ledger, one set of category assignments, one set of financial calculations, five ways to work.
 
 | Experience | Designed for | Try the fictional demo |
 | --- | --- | --- |
+| Household | Decision-first check-in: cash margin, spending pace, savings goals, regional starter plan, actionable spending drivers and simple trends | [Household · light](https://thejacobbennett.github.io/personal-finance-app/?demo=1&experience=household) · [Household · dark](https://thejacobbennett.github.io/personal-finance-app/?demo=1&experience=household&scheme=dark) · [Phone preview](https://thejacobbennett.github.io/personal-finance-app/?demo=1&experience=household&scheme=dark&preview=phone) |
 | Essential | Mobile-first cash margin, health indicators, savings goals, monthly target tracking, spending mix and concise opportunities | [Essential](https://thejacobbennett.github.io/personal-finance-app/?demo=1&experience=essential) |
 | Analytics | Income − spending = cash margin, six-month column chart, spending composition, detailed trends, projections and actionable detail | [Analytics · light](https://thejacobbennett.github.io/personal-finance-app/?demo=1&experience=analytics) · [Analytics · dark](https://thejacobbennett.github.io/personal-finance-app/?demo=1&experience=analytics&scheme=dark) |
 | Analytics (Legacy) | Original full-featured workspace retained with the same reports and navigation | [Legacy](https://thejacobbennett.github.io/personal-finance-app/?demo=1&experience=legacy) |
 | Data Explorer | Expandable category/subcategory matrix, exact currency values, spending/income/margin/count, prior-year or current-plan comparison, month/quarter/year columns and view CSV export | [Data Explorer](https://thejacobbennett.github.io/personal-finance-app/?demo=1&experience=data) |
 
-Use the **Experience** selector at the top of any page. Analytics is the automatic default for desktop, phone and the fictional demo. Explicitly saved device-specific preferences still take precedence. Use **Settings → Your experience** to set different desktop and phone defaults, choose light/dark/system color mode, and hide or reorder Essential and Analytics dashboard sections. Presentation preferences are browser-local, independent of shared household settings. A household member changing a view does not change any shared transactions, goals or targets.
+Use the **Experience** selector at the top of any page. Analytics is the automatic default for desktop, phone and the fictional demo. Explicitly saved device-specific preferences still take precedence. Use **Settings → Your experience** to set different desktop and phone defaults, choose light/dark/system color mode, and hide or reorder Household, Essential and Analytics dashboard sections. Presentation preferences are browser-local, independent of shared household settings. A household member changing a view does not change any shared transactions, goals or targets.
+
+### Household check-in
+
+Choose **Household** in the Experience selector to use the new opt-in overview. It opens in Month to date and remembers its own period independently of the other experiences. The existing default Analytics layout and reporting choices are preserved. Set the phone or desktop default in Settings if you prefer.
+
+- **Money in and out** prioritizes cash margin, recorded income and spending, with expandable period comparisons. Where the final recorded month is incomplete, comparisons use a matching prior-year cutoff. Values drill to the ledger; cash margin is not account growth.
+- **Spending plan** tracks monthly actuals against current targets, including non-committed spending and a remaining-per-day indication for incomplete months. Non-committed spending includes variable essentials and irregular costs; this is a budget calculation rather than safe-to-spend cash.
+- **Our savings goals** is backed by the actual saved goals and balance check-ins; Goals is also a dedicated page. **Financial cushion** requires confirmed reserve allocation and balance, and flags possible overlapping allocations.
+- **Make room to save** previews Steady, Motivated and Aggressive scenarios based on healthy months and protected obligations. Only Apply changes the common plan. Switch between category actions, merchant increases, recurring discretionary habits and observed recurring bills; open the matching original transactions.
+- **Where it goes** switches between spending type and category; category coverage is adjustable. **Last six months** switches between cash margin, income/spending and income spent. Select months to focus the report. The Analytics tab still provides detailed trends, projections and reference ratios; Spending provides the hierarchy, merchant analysis and Pareto. The optional **Spending watchlist** can be enabled under Settings → Your experience → Customize dashboard → Household.
+- **Plan** displays the existing history-based suggestions and editable monthly targets. If no completed history supports a plan, a populated regional starter draft is immediately available. Set U.S. census region and household size, enter actual take-home income, and edit any amounts. Prior completed years can provide the history-based plan early in a new year.
+
+**Regional benchmark methodology:** 2025 [BLS Consumer Expenditure Survey regional release](https://www.bls.gov/regions/southeast/news-release/2026/consumerexpenditures_south_20261105.htm), using annual means and rounded expenditure shares for the four U.S. regions. The app estimates monthly expenses, scales shared expenses by the square root of household size relative to the regional mean and food by head count. This is an explicit approximation, not an observed joint household-size/city statistic or a minimum living cost. The personal insurance/pension component is omitted to avoid including payroll deductions in a take-home budget; debt and other actual commitments must be reviewed. No income is invented. Draft amounts are saved privately and are not applied to the historical plan or ledger. The source snapshot is dated, not live-synced. Personal records and goal balances are never included in the public demo.
 
 ### Mobile navigation and spending drivers
 

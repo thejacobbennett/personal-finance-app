@@ -200,3 +200,27 @@ compact.events.toggle({target:{matches:s=>s==='.cash-mobile-details',open:false}
 compact.change('period','R12');assert.match(compactHeader(),/<details class="cash-mobile-details"><summary>Prior rolling 12 months &amp; details<\/summary>/);
 assert.ok(compactHeader().includes('Incomplete month coverage.'));assert.equal(JSON.parse(compact.store.get(LK)).rows.length,rows.length);
 console.log('PASS: compact mobile cash summary, original comparison values, period labels, disclosure persistence and coverage warning');
+
+// The new Household experience is opt-in and works without a ledger.
+const householdUI=boot({width:390});
+householdUI.change('experience-mode','household');
+assert.equal(householdUI.mode(),'household');
+householdUI.has('household-dashboard');householdUI.has('Cash margin');householdUI.has('Our savings goals');householdUI.has('Home fund');householdUI.has('Spending plan');householdUI.has('Make room to save');householdUI.has('Financial cushion');householdUI.has('Where it goes');householdUI.has('Last six months');householdUI.has('Mar 2026');assert.match(householdUI.elements.top.innerHTML,/value="MTD" selected/);
+assert.ok(householdUI.elements.nav.innerHTML.includes('data-value="Goals"'));
+assert.equal(householdUI.store.get(LK),ledger);
+householdUI.click('home-scenario','Aggressive');assert.equal(householdUI.store.get(LK),ledger,'preview must not modify common targets');
+householdUI.has('Apply Aggressive plan');
+householdUI.click('home-mix','category');householdUI.has('Category coverage');householdUI.click('home-mix','type');householdUI.has('Committed');
+const typeDrill={startMonth:'2026-03',endMonth:'2026-03',flow:'spending',householdType:'Committed',categoryLabel:'Committed'};
+householdUI.click('chart-drill','',{drill:JSON.stringify(typeDrill)});assert.match(householdUI.elements.dialog.innerHTML,/1 transactions/);assert.match(householdUI.elements.dialog.innerHTML,/Rent/);
+householdUI.click('home-trend','cash');householdUI.has('Income &amp; spending');householdUI.click('home-trend','ratio');householdUI.has('Income spent');
+householdUI.click('nav','Goals');householdUI.has('Home fund');householdUI.has('Balance history');householdUI.click('nav','Plan');householdUI.has('Monthly spending targets');householdUI.has('Regional starter estimates');
+householdUI.click('nav','Overview');householdUI.click('home-apply-scenario');assert.equal(JSON.parse(householdUI.store.get(LK)).intensity,'Aggressive');
+householdUI.change('period','R12');householdUI.change('experience-mode','analytics');assert.match(householdUI.elements.top.innerHTML,/value="YTD" selected/);householdUI.change('experience-mode','household');assert.match(householdUI.elements.top.innerHTML,/value="R12" selected/);assert.equal(JSON.parse(householdUI.store.get(LK)).report.period,'YTD');
+const starterUI=boot({store:new Map(),width:320});starterUI.change('experience-mode','household');starterUI.has('Suggested monthly expenses');starterUI.has('Customize suggested plan');starterUI.click('nav','Plan');starterUI.has('Suggested monthly plan');starterUI.has('Debt &amp; financial costs');starterUI.has('BLS Consumer Expenditure Survey');starterUI.has('No income is assumed');
+starterUI.change('home-region','West');starterUI.change('home-people','5');starterUI.change('home-starter-amount','2100',{key:'Housing & bills'});const starter=JSON.parse(starterUI.store.get(LK));assert.equal(starter.householdStarter.region,'West');assert.equal(starter.householdStarter.people,5);assert.equal(starter.householdStarter.amounts['Housing & bills'],210000);assert.equal(starter.rows.length,0);
+starterUI.click('nav','Overview');starterUI.has('West · 5 people');starterUI.click('nav','Settings');starterUI.change('widget-mode','household');starterUI.has('Show Our savings goals');starterUI.click('widget-toggle','reserve',{mode:'household'});starterUI.click('nav','Overview');assert.ok(!starterUI.v().includes('data-widget="reserve"'));
+householdUI.click('nav','Settings');householdUI.change('widget-mode','household');householdUI.click('widget-toggle','watchlist',{mode:'household'});householdUI.click('nav','Overview');householdUI.has('Spending watchlist');householdUI.change('homeWatchChoice','category:Dining');householdUI.click('home-watch-add','category:Dining');assert.deepEqual(JSON.parse(householdUI.store.get(LK)).householdWatchlist,['category:Dining']);householdUI.click('home-watch-remove','category:Dining');assert.deepEqual(JSON.parse(householdUI.store.get(LK)).householdWatchlist,[]);
+householdUI.click('home-driver','bills');householdUI.has('Recurring bills');
+const householdDemo=boot({demo:true,width:390});householdDemo.change('experience-mode','household');householdDemo.has('Home fund');householdDemo.has('Vacation fund');householdDemo.change('home-trend','cash');assert.equal(householdDemo.reads.length,0);assert.equal(householdDemo.writes.length,0);
+console.log('PASS: separate opt-in Household experience, MTD default and independent period, history plan, preview/apply, actual savings goals, spending type drill, trend views, regional starter editing, widget preferences and demo isolation');
