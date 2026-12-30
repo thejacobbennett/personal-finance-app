@@ -50,3 +50,8 @@ navPhone.click('mobile-menu');assert.equal(navPhone.elements['mobile-nav'].hidde
 navPhone.change('experience-mode','essential');navPhone.click('nav','Overview');navPhone.has('compact-cash');navPhone.has('Money in and out');navPhone.has('Cash margin');navPhone.has('What’s driving the increase');navPhone.has('Where we’re over plan');navPhone.has('Habits that add up');navPhone.has('Completed');navPhone.click('driver-view','habits');navPhone.has('data-driver="habits" data-active="true"');
 assert.ok(!navPhone.v().includes('essential-amount'));assert.ok(!navPhone.v().includes('essential-status'));
 console.log('PASS: top-left menu, all destinations, dismiss on navigation/outside/Escape, neutral compact Essential summary, all spending drivers and phone tabs');
+const goalsUi=boot({width:390});assert.ok(!goalsUi.elements['mobile-nav'].innerHTML.includes('data-value="Housing"'));assert.ok(!goalsUi.elements.nav.innerHTML.includes('data-value="Housing"'));
+goalsUi.click('health-goals','Plan');goalsUi.has('Savings goals');goalsUi.has('Update savings');goalsUi.has('Confirm your balance to start tracking');goalsUi.has('$9,000 to your 50% milestone');
+goalsUi.click('goal-checkin','',{id:'g1'});assert.ok(goalsUi.elements.dialog.innerHTML.includes('Confirmed balance ($)'));assert.ok(goalsUi.elements.dialog.innerHTML.includes('Record check-in'));
+goalsUi.click('nav','Settings');goalsUi.has('Optional tools');goalsUi.has('Open housing research');goalsUi.click('nav','Housing');goalsUi.has('Mortgage rates');
+console.log('PASS: existing goal history starts empty, goal check-in form, milestone, housing hidden from both navigations but preserved in settings');
