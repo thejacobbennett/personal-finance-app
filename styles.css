@@ -967,3 +967,51 @@ button.household-number:hover,button.household-equation-number:hover{text-decora
 .spend-type-help:hover,.spend-type-help:focus-visible{background:var(--soft);color:var(--accent)}
 .chart-tooltip .tip-description{max-width:260px;margin:0 0 6px;line-height:1.5;white-space:normal;overflow-wrap:break-word;color:var(--ink)}
 @media(max-width:720px){.spend-type-row{grid-template-columns:minmax(0,1fr) 34px;gap:2px}.spend-type-help{width:34px;height:38px}}
+
+/* Savings and retirement projections: flexible, compact controls in both themes. */
+.savings-planner{min-width:0}
+.savings-projected{border:1px solid var(--line);background:var(--soft);border-radius:12px;padding:16px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin:12px 0}
+.savings-projected>div{display:grid;gap:4px;min-width:0}
+.savings-projected strong{display:block;font-size:clamp(24px,3.5vw,36px);font-weight:750;letter-spacing:-.04em;line-height:1.12;overflow-wrap:anywhere}
+.savings-projected .pill{flex:none;white-space:normal;align-self:flex-start}
+.savings-breakdown{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 20px}
+.savings-breakdown>div{min-width:0;padding:9px 0;border-bottom:1px solid var(--line);display:grid;gap:5px}
+.savings-breakdown span{font-size:12px;color:var(--muted)}
+.savings-breakdown b{font-size:clamp(14px,2vw,20px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.savings-sliders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-bottom:20px}
+.savings-slider-block{min-width:0}
+.savings-slider-block>label{font-size:13px;font-weight:650;display:block;color:var(--ink);margin-bottom:7px}
+.savings-slider-control{display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,145px);align-items:center;gap:9px;min-width:0}
+.savings-slider-control input[type=range]{width:100%;min-width:0;height:30px;accent-color:var(--accent);padding:0;border:0;background:transparent;cursor:pointer}
+.savings-exact{min-width:0}.savings-exact input{width:100%;min-width:0;text-align:right}
+.savings-date input{text-align:left}
+.savings-slider-limits{display:flex;justify-content:space-between;gap:6px;align-items:baseline;font-size:11px;color:var(--muted);margin-top:5px}
+.savings-slider-block p{margin-top:5px}
+.savings-accounts{border-top:1px solid var(--line);padding-top:13px}
+.savings-accounts .card-head{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;justify-content:space-between;margin-bottom:6px}
+.savings-accounts .card-head>div{min-width:0;flex:1 1 230px}
+.savings-accounts .card-head h3{margin:0 0 5px}
+.savings-accounts .card-head p{color:var(--muted);font-size:12px;line-height:1.45;margin:0}
+.savings-account-line{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(105px,.8fr) minmax(86px,.6fr) minmax(68px,auto);gap:10px;align-items:end;padding:10px 0;border-bottom:1px solid var(--line);min-width:0}
+.savings-account-line label,.savings-account-name{display:flex;flex-direction:column;gap:5px;min-width:0;overflow-wrap:anywhere;font-size:12px;color:var(--muted)}
+.savings-account-line input{width:100%;min-width:0}
+.savings-account-name strong{color:var(--ink);font-size:13px}
+.savings-account-original,.retirement-source{align-self:center;text-align:right}
+.savings-account-remove{white-space:nowrap;align-self:end}
+.savings-method{margin-top:12px;line-height:1.55}
+.retirement-rate-fields{margin:0 0 20px}
+@media(max-width:720px){
+ .savings-sliders{grid-template-columns:minmax(0,1fr);gap:16px}
+ .savings-slider-control{grid-template-columns:minmax(0,1fr) minmax(112px,140px)}
+ .savings-slider-control input:not([type=range]),.savings-account-line input,.retirement-rate-fields input{font-size:16px}
+ .savings-projected{padding:12px;gap:7px;flex-wrap:wrap}
+ .savings-breakdown{gap:6px}
+ .savings-breakdown span{font-size:11px}
+ .savings-account-line{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 10px;align-items:end}
+ .savings-account-name{grid-column:1/-1}
+ .savings-account-remove,.savings-account-original{grid-column:2;justify-self:end;text-align:right}
+ .retirement-account-line .retirement-source{grid-column:2;grid-row:2}
+ .retirement-rate-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .savings-accounts .card-head>div{flex-basis:100%}
+}
+@media(max-width:350px){.savings-slider-control{grid-template-columns:minmax(0,1fr) 117px}.savings-breakdown b{font-size:13px}}

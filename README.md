@@ -94,6 +94,9 @@ The following Spending, Plan and Growth examples illustrate detailed reports.
 - Request AI-assisted category/subcategory suggestions for review-flagged expenses. Suggestions are explicitly approved before updating records; the app reuses prior descriptions and human corrections during imports.
 
 ## Savings planning
+
+- **Interactive savings planner.** Open Growth or Savings goals. Drag the monthly savings target and target month sliders (or enter exact values) to see projected beginning balances, deposits, and estimated interest. The tracked HYSA amount uses the existing manual or imported Capital One balance. Add distinct additional HYSA amounts with their own APYs; extra lines are projection-only, and recurring deposits are assumed to go to the tracked HYSA. The target is shared with the spending plan, but projections never change actual goal allocations.
+- **Retirement planner.** Enter individual retirement-account balances, total monthly contributions (including employer contributions), the target retirement month, assumed annual return and inflation. Adjust the sliders for instant nominal and inflation-adjusted projections, contributions and investment growth or loss. These manual assumptions are saved independently of cash savings; automated retirement account connections are not yet configured. Future returns are not guaranteed.
 ![Savings intensity and earlier spending benchmark with fictional data](https://raw.githubusercontent.com/thejacobbennett/personal-finance-app/main/docs/screenshots/plan.jpg)
 
 - Compare prior spending habits with current expenses; preserve protected commitments including new tuition or other recurring obligations.

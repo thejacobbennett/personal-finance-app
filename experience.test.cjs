@@ -329,3 +329,34 @@ assert.ok(definitionsUI.elements['chart-tooltip'].innerHTML.includes('tip-descri
 assert.ok(!definitionsUI.elements['chart-tooltip'].innerHTML.includes('View underlying transactions'));
 definitionsUI.click('home-mix','category');assert.ok(!definitionsUI.v().includes('spend-type-help'));assert.ok(!definitionsUI.v().includes('Fixed bills and obligations'));
 console.log('PASS: all five spending-type definitions, donut hover information and touch-accessible help; category chart unaffected');
+
+// Savings and retirement scenarios share no balances or transaction entries.
+const projectionModel=require('./model.js');
+const projectionSeed={...JSON.parse(ledger),savings:{balance:21000,apy:3.35,balanceAsOf:'2026-03-31',balanceSource:'manual',targetMonthly:2000}};
+const plannerUI=boot({store:new Map([[LK,JSON.stringify(projectionSeed)]])});
+const savedPlanner=()=>JSON.parse(plannerUI.store.get(LK));
+plannerUI.click('nav','Growth');plannerUI.has('Savings planner');plannerUI.has('Retirement planner');plannerUI.has('Monthly saving target slider');plannerUI.has('Target month slider');plannerUI.has('Add HYSA balance');
+plannerUI.change('save-proj-monthly','4000');plannerUI.change('save-proj-month-offset','12');
+assert.equal(savedPlanner().savings.targetMonthly,4000);
+assert.match(savedPlanner().savings.projection.targetMonth,/^\d{4}-\d{2}$/);
+plannerUI.click('save-proj-add');const extraId=savedPlanner().savings.projection.additionalBalances[0].id;
+plannerUI.change('save-proj-name','Additional savings',{id:extraId});plannerUI.change('save-proj-balance','5000',{id:extraId});plannerUI.change('save-proj-apy','4',{id:extraId});
+let proj=projectionModel.savingsProjection([{balance:21000,apy:3.35},{balance:5000,apy:4}],4000,12);
+plannerUI.has('data-savings-result="future">'+projectionModel.money(proj.future*100));
+plannerUI.has('data-savings-result="starting">$26,000');
+plannerUI.has('data-savings-result="contributions">$48,000');
+assert.equal(savedPlanner().savings.balance,21000);assert.equal(savedPlanner().savings.balanceAsOf,'2026-03-31');assert.deepEqual(savedPlanner().goals,projectionSeed.goals);assert.deepEqual(savedPlanner().rows,projectionSeed.rows);
+plannerUI.click('save-proj-remove','',{id:extraId});assert.deepEqual(savedPlanner().savings.projection.additionalBalances,[]);
+plannerUI.change('save-proj-target-month',savedPlanner().savings.projection.targetMonth);
+plannerUI.has('Monthly retirement contribution slider');plannerUI.has('Target retirement month slider');
+plannerUI.change('ret-proj-name','401(k)',{id:'retirement-primary'});plannerUI.change('ret-proj-balance','100000',{id:'retirement-primary'});plannerUI.click('ret-proj-add');const retId=savedPlanner().retirement.accounts[1].id;
+plannerUI.change('ret-proj-name','IRA',{id:retId});plannerUI.change('ret-proj-balance','50000',{id:retId});
+plannerUI.change('ret-proj-monthly','1000');plannerUI.change('ret-proj-month-offset','420');plannerUI.change('ret-proj-annualReturn','7');plannerUI.change('ret-proj-inflation','2.5');
+const ret=projectionModel.retirementProjection([{balance:100000},{balance:50000}],1000,7,420,2.5);
+plannerUI.has('data-retirement-result="future">'+projectionModel.money(ret.future*100));plannerUI.has('data-retirement-result="real">'+projectionModel.money(ret.real*100));plannerUI.has('data-retirement-result="starting">$150,000');
+assert.equal(savedPlanner().retirement.monthly,1000);assert.equal(savedPlanner().savings.balance,21000);assert.equal(savedPlanner().savings.targetMonthly,4000);assert.deepEqual(savedPlanner().rows,projectionSeed.rows);assert.deepEqual(savedPlanner().goals,projectionSeed.goals);
+plannerUI.change('ret-proj-annualReturn','-5');plannerUI.has('data-retirement-result="growth" class="negative"');
+const reloadPlanner=boot({store:plannerUI.store});reloadPlanner.click('nav','Growth');reloadPlanner.has('401(k)');reloadPlanner.has('IRA');reloadPlanner.has('value="-5"');
+reloadPlanner.change('experience-mode','household');reloadPlanner.click('nav','Goals');reloadPlanner.has('Savings planner');reloadPlanner.has('Retirement planner');
+const demoPlanner=boot({demo:true});demoPlanner.click('nav','Growth');demoPlanner.has('Example 401(k)');demoPlanner.change('ret-proj-monthly','2000');demoPlanner.click('ret-proj-add');assert.ok(demoPlanner.writes.every(k=>k===DK));
+console.log('PASS: savings and retirement slider persistence, exact target dates, additional accounts, independent balances, inflation-adjusted and downside calculations, both experiences, demo isolation');

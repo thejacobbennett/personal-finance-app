@@ -66,6 +66,20 @@ function metrics(rows,y){let a=months(y).map(m=>{let r=rows.filter(t=>t.budget==
 function group(rows){let groups={};for(const t of rows){if(!['Expense','Refund'].includes(t.flow))continue;const g=groups[t.category]??={name:t.category,total:0,rows:[],subs:{}};g.total+=spend(t);g.rows.push(t);const s=g.subs[t.sub]??={name:t.sub,total:0,rows:[]};s.total+=spend(t);s.rows.push(t)}return Object.values(groups).sort((a,b)=>b.total-a.total)}
 function payment(price,down,rate,years){let p=price*(1-down/100),r=rate/1200,n=years*12;if(!n||p<0||r<0)return 0;return r?p*r/(1-Math.pow(1+r,-n)):p/n}
 function growth(start,monthly,apy,months){let r=Math.pow(1+apy/100,1/12)-1;return r?start*Math.pow(1+r,months)+monthly*(Math.pow(1+r,months)-1)/r:start+monthly*months}
+// Accounts contain distinct starting balances. All new monthly deposits go to
+// the primary account; extra accounts compound at their own fixed annual rates.
+function savingsProjection(accounts,monthly,months){
+ const entered=Array.isArray(accounts)?accounts:[],safe=v=>Number.isFinite(Number(v))&&Number(v)>=0?Number(v):0,rate=v=>Math.min(30,safe(v)),n=Math.max(0,Math.min(360,Math.round(safe(months)))),deposit=safe(monthly);
+ const list=entered.length?entered:[{balance:0,apy:0}],starting=sum(list,a=>safe(a.balance)),contributions=deposit*n,
+ future=list.reduce((total,a,i)=>total+growth(safe(a.balance),i===0?deposit:0,rate(a.apy),n),0);
+ return {starting,contributions,interest:Math.max(0,future-starting-contributions),future,monthly:deposit,months:n};
+}
+// Retirement accounts are independent of HYSA and goal allocations. Annual
+// investment return may be negative, and real value is inflation-adjusted.
+function retirementProjection(accounts,monthly,annualReturn,months,inflation){
+ const safe=v=>Number.isFinite(Number(v))&&Number(v)>=0?Number(v):0,n=Math.min(720,Math.round(safe(months))),deposit=safe(monthly),rate=Number.isFinite(Number(annualReturn))?Math.max(-20,Math.min(20,Number(annualReturn))):0,infl=Math.min(15,safe(inflation)),starting=sum(Array.isArray(accounts)?accounts:[],a=>safe(a.balance)),contributions=deposit*n,future=growth(starting,deposit,rate,n);
+ return {starting,contributions,future,gain:future-starting-contributions,real:future/Math.pow(1+infl/100,n/12),months:n,monthly:deposit};
+}
 function monthsTo(target,start,contrib,apy){if(start>=target)return 0;for(let m=1;m<=600;m++)if(growth(start,contrib,apy,m)>=target)return m;return null}
 // Check-ins are manually confirmed allocated balances, not ledger cash flow.
 function goalHistory(goal){
@@ -344,5 +358,5 @@ function expenseProjectionValues(keys,values,buckets,mode='level',actual=[]){
 function seriesExtrema(values){const valid=values.map((v,i)=>({v,i})).filter(x=>finite(x.v));if(valid.length<2)return {high:-1,low:-1};let high=valid[0],low=valid[0];for(const x of valid){if(x.v>high.v)high=x;if(x.v<low.v)low=x}return high.v===low.v?{high:-1,low:-1}:{high:high.i,low:low.i}}
 function compareSeries(values,references,relative=false){return values.map((v,i)=>Number.isFinite(v)&&Number.isFinite(references[i])&&(!relative||references[i]>0)?relative?(v-references[i])/references[i]:v-references[i]:null)}
 
-return {expenseTrendProjection,expenseProjectionValues,shiftMonth,monthRange,periodKeys,priorPeriodKeys,monthlyStats,periodSummary,comparisonKeys,comparisonValues,rollingMonthlyValues,trendHistoryKeys,cadenceMonths,calendarBuckets,bucketSeries,bucketCumulativeValues,bucketComparisonValues,bucketRollingValues,seriesExtrema,compareSeries,householdPlan,balancePlan,merchantIdentity,merchantAnalysis,paretoAnalysis,recurringDiscretionaryMerchants,protectionKey,trendValues,chartDomain,C,money,exact,month,norm,date,goalHistory,recordGoalBalance,goalProgress,spend,inc,regular,sum,csv,fingerprint,parseImport,isCapitalOneSavings,parseCapitalOneSavings,savingsBalanceHistory,mergeSavingsHistory,merge,metrics,group,payment,growth,monthsTo,forecast};
+return {expenseTrendProjection,expenseProjectionValues,shiftMonth,monthRange,periodKeys,priorPeriodKeys,monthlyStats,periodSummary,comparisonKeys,comparisonValues,rollingMonthlyValues,trendHistoryKeys,cadenceMonths,calendarBuckets,bucketSeries,bucketCumulativeValues,bucketComparisonValues,bucketRollingValues,seriesExtrema,compareSeries,householdPlan,balancePlan,merchantIdentity,merchantAnalysis,paretoAnalysis,recurringDiscretionaryMerchants,protectionKey,trendValues,chartDomain,C,money,exact,month,norm,date,goalHistory,recordGoalBalance,goalProgress,spend,inc,regular,sum,csv,fingerprint,parseImport,isCapitalOneSavings,parseCapitalOneSavings,savingsBalanceHistory,mergeSavingsHistory,merge,metrics,group,payment,growth,savingsProjection,retirementProjection,monthsTo,forecast};
 })(); if(typeof module!=='undefined')module.exports=Model;
