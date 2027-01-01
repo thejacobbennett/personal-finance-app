@@ -1015,3 +1015,6 @@ button.household-number:hover,button.household-equation-number:hover{text-decora
  .savings-accounts .card-head>div{flex-basis:100%}
 }
 @media(max-width:350px){.savings-slider-control{grid-template-columns:minmax(0,1fr) 117px}.savings-breakdown b{font-size:13px}}
+/* Native month controls need space for the full localized month, year and picker. */
+.savings-slider-control:has(.savings-date){grid-template-columns:minmax(0,1fr) minmax(185px,205px)}
+@media(max-width:720px){.savings-slider-control:has(.savings-date){grid-template-columns:minmax(0,1fr)}.savings-date input{width:100%}}
