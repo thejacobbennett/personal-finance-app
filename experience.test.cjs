@@ -335,7 +335,7 @@ const projectionModel=require('./model.js');
 const projectionSeed={...JSON.parse(ledger),savings:{balance:21000,apy:3.35,balanceAsOf:'2026-03-31',balanceSource:'manual',targetMonthly:2000}};
 const plannerUI=boot({store:new Map([[LK,JSON.stringify(projectionSeed)]])});
 const savedPlanner=()=>JSON.parse(plannerUI.store.get(LK));
-plannerUI.click('nav','Growth');plannerUI.has('Savings planner');plannerUI.has('Retirement planner');plannerUI.has('Monthly saving target slider');plannerUI.has('Target month slider');plannerUI.has('Add HYSA balance');
+plannerUI.click('nav','Growth');plannerUI.has('Savings planner');plannerUI.has('Retirement planner');plannerUI.has('Monthly saving target slider');plannerUI.has('Target month slider');plannerUI.has('Add savings account');
 plannerUI.change('save-proj-monthly','4000');plannerUI.change('save-proj-month-offset','12');
 assert.equal(savedPlanner().savings.targetMonthly,4000);
 assert.match(savedPlanner().savings.projection.targetMonth,/^\d{4}-\d{2}$/);
@@ -388,3 +388,21 @@ reloadSchedule.click('save-proj-lump-remove','',{id:depositB});reloadSchedule.ha
 const finalSchedule=JSON.parse(reloadSchedule.store.get(LK));assert.equal(finalSchedule.savings.balance,21000);assert.equal(finalSchedule.savings.balanceAsOf,'2026-03-31');assert.deepEqual(finalSchedule.rows,projectionSeed.rows);assert.deepEqual(finalSchedule.goals,projectionSeed.goals);
 demoPlanner.has('Example tax refund');demoPlanner.has('Example annual bonus');demoPlanner.click('save-proj-lump-toggle','',{id:'demo-lump-1'});demoPlanner.has('data-savings-result="lump">$5,000');assert.ok(demoPlanner.writes.every(k=>k===DK));
 console.log('PASS: multiple scheduled HYSA deposits, toggles, timing, saved assumptions, scope and demo isolation, no actual ledger/balance/goal changes');
+
+// Changing the method is a saved scenario, not a transfer or a change to the
+// actual tracked account rate. Scheduled and regular deposits stay intact.
+const methodSeed={...projectionSeed,savings:{...projectionSeed.savings,projection:{targetMonth:projectionModel.shiftMonth(anchor,12),lumpSums:[{id:'test-bonus',name:'Bonus',month:projectionModel.shiftMonth(anchor,6),amount:5000,enabled:true}],additionalBalances:[{id:'alt-savings',name:'Second account',balance:5000,apy:5}]}}};
+const methodUI=boot({store:new Map([[LK,JSON.stringify(methodSeed)]])});
+const methodState=()=>JSON.parse(methodUI.store.get(LK));
+methodUI.click('nav','Growth');methodUI.has('Savings account / method');methodUI.has('Tracked savings / HYSA');methodUI.has('Traditional savings account');methodUI.has('Money market deposit account');methodUI.has('CD ladder');methodUI.has('Custom savings method');methodUI.has('Account: Second account');
+const methodSchedule=[{offset:6,amount:5000}],methodProjection=(rate,destination=0,other=5)=>projectionModel.savingsProjection([{balance:21000,apy:rate},{balance:5000,apy:other}],2000,12,methodSchedule,destination);
+methodUI.change('save-proj-method','cd');const cdProjected=methodProjection(3.75);methodUI.has('data-savings-result="future">'+projectionModel.money(cdProjected.future*100));assert.ok(methodUI.v().split(projectionModel.money(cdProjected.future*100)).length-1>=3);assert.equal(methodState().savings.apy,3.35);assert.equal(methodState().savings.projection.method,'cd');
+methodUI.change('save-proj-method-rate','4.25');assert.equal(methodState().savings.scenarioRates.cd,4.25);methodUI.has('data-savings-result="future">'+projectionModel.money(methodProjection(4.25).future*100));assert.equal(methodState().savings.apy,3.35);
+methodUI.change('save-proj-method','stress');methodUI.has('data-savings-result="future">'+projectionModel.money(methodProjection(-10).future*100));assert.ok(methodProjection(-10).interest<0);methodUI.has('class="negative" data-savings-result="interest"');
+methodUI.change('save-proj-method','cash');methodUI.has('data-savings-result="future">'+projectionModel.money(methodProjection(0).future*100));
+methodUI.change('save-proj-method','custom');methodUI.change('save-proj-method-rate','7.5');methodUI.has('data-savings-result="future">'+projectionModel.money(methodProjection(7.5).future*100));
+methodUI.change('save-proj-method','account:alt-savings');let chosen=methodProjection(3.35,1);methodUI.has('data-savings-result="future">'+projectionModel.money(chosen.future*100));assert.ok(methodUI.v().split(projectionModel.money(chosen.future*100)).length-1>=3);
+methodUI.change('save-proj-method-rate','6');assert.equal(methodState().savings.projection.additionalBalances[0].apy,6);assert.equal(methodState().savings.apy,3.35);methodUI.has('data-savings-result="future">'+projectionModel.money(methodProjection(3.35,1,6).future*100));
+const savedMethod=methodState();assert.equal(savedMethod.savings.balance,21000);assert.equal(savedMethod.savings.balanceAsOf,'2026-03-31');assert.equal(savedMethod.savings.targetMonthly,2000);assert.deepEqual(savedMethod.savings.projection.lumpSums,methodSeed.savings.projection.lumpSums);assert.deepEqual(savedMethod.rows,projectionSeed.rows);assert.deepEqual(savedMethod.goals,projectionSeed.goals);
+const methodReload=boot({store:methodUI.store});methodReload.click('nav','Growth');methodReload.has('data-savings-result="future">'+projectionModel.money(methodProjection(3.35,1,6).future*100));methodReload.change('experience-mode','household');methodReload.click('nav','Goals');methodReload.has('Savings account / method');methodReload.click('save-proj-remove','',{id:'alt-savings'});assert.equal(JSON.parse(methodReload.store.get(LK)).savings.projection.method,'hysa');
+console.log('PASS: savings method dropdown, editable assumptions, retained tracked rate, cash/downside, alternate account deposit destination, scenarios/KPIs, saved selection and unchanged actual financial data');

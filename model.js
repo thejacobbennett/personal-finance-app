@@ -73,13 +73,14 @@ function scheduledContributions(deposits,months,apy=0){
  const valid=(Array.isArray(deposits)?deposits:[]).filter(d=>d&&Number.isInteger(d.offset)&&d.offset>=1&&d.offset<=months&&Number.isFinite(d.amount)&&d.amount>=0);
  return {amount:sum(valid,d=>d.amount),future:sum(valid,d=>growth(d.amount,0,apy,months-d.offset))};
 }
-// Accounts contain distinct starting balances. All new monthly and scheduled
-// deposits go to the primary account; extra accounts compound independently.
-function savingsProjection(accounts,monthly,months,lumpSums=[]){
- const entered=Array.isArray(accounts)?accounts:[],safe=v=>Number.isFinite(Number(v))&&Number(v)>=0?Number(v):0,rate=v=>Math.min(30,safe(v)),n=Math.max(0,Math.min(360,Math.round(safe(months)))),deposit=safe(monthly);
- const list=entered.length?entered:[{balance:0,apy:0}],starting=sum(list,a=>safe(a.balance)),regularContributions=deposit*n,scheduled=scheduledContributions(lumpSums,n,rate(list[0].apy)),contributions=regularContributions+scheduled.amount,
- future=list.reduce((total,a,i)=>total+growth(safe(a.balance),i===0?deposit:0,rate(a.apy),n),0)+scheduled.future;
- return {starting,regularContributions,lumpContributions:scheduled.amount,contributions,interest:Math.max(0,future-starting-contributions),future,monthly:deposit,months:n};
+// Distinct starting balances retain their own rate assumptions. Monthly
+// and scheduled deposits compound in the selected destination account.
+function savingsProjection(accounts,monthly,months,lumpSums=[],destinationIndex=0){
+ const entered=Array.isArray(accounts)?accounts:[],safe=v=>Number.isFinite(Number(v))&&Number(v)>=0?Number(v):0,rate=v=>Number.isFinite(Number(v))?Math.min(30,Math.max(-50,Number(v))):0,n=Math.max(0,Math.min(360,Math.round(safe(months)))),deposit=safe(monthly);
+ const list=entered.length?entered:[{balance:0,apy:0}],destination=Number.isInteger(destinationIndex)&&destinationIndex>=0&&destinationIndex<list.length?destinationIndex:0,starting=sum(list,a=>safe(a.balance)),regularContributions=deposit*n,scheduled=scheduledContributions(lumpSums,n,rate(list[destination].apy)),contributions=regularContributions+scheduled.amount,
+ future=list.reduce((total,a,i)=>total+growth(safe(a.balance),i===destination?deposit:0,rate(a.apy),n),0)+scheduled.future,
+ difference=future-starting-contributions;
+ return {starting,regularContributions,lumpContributions:scheduled.amount,contributions,interest:Math.abs(difference)<1e-8?0:difference,future,monthly:deposit,months:n};
 }
 // Retirement accounts are independent of HYSA and goal allocations. Annual
 // investment return may be negative, and real value is inflation-adjusted.

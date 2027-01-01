@@ -1030,3 +1030,12 @@ button.household-number:hover,button.household-equation-number:hover{text-decora
 .savings-lump-status{flex:1 0 100%;text-align:right;overflow-wrap:anywhere}
 @media(max-width:850px){.savings-lump-line{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px}.savings-lump-line .savings-account-name{grid-column:1/-1}.savings-lump-actions{grid-column:1/-1;padding-top:0;justify-content:flex-end}.savings-lump-status{flex:1;text-align:right;order:-1}}
 @media(max-width:720px){.savings-hysa-breakdown{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}.savings-lump-line{grid-template-columns:minmax(0,1fr)}.savings-lump-line .savings-account-name,.savings-lump-actions{grid-column:1}.savings-lump-status{text-align:left}}
+
+
+/* Savings method/return selectors precede the projection and fit phone layouts. */
+.savings-method-select{margin-top:12px;min-width:0}
+.savings-method-select .fields{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:10px}
+.savings-method-select label,.savings-method-select select,.savings-method-select input{min-width:0;width:100%}
+.savings-method-select p{margin-top:7px;line-height:1.45}
+.savings-planner .savings-projected .pill{max-width:100%;white-space:normal;overflow-wrap:anywhere;flex:0 1 auto;text-align:center}
+@media(max-width:720px){.savings-method-select .fields{grid-template-columns:minmax(0,1fr)}.savings-method-select select,.savings-method-select input{font-size:16px}}

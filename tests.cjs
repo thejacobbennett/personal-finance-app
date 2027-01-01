@@ -28,3 +28,15 @@ close(M.scheduledContributions([{offset:12,amount:4000}],12,3.35).future,4000);
 assert.equal(M.monthsTo(10000,0,0,0,[{offset:6,amount:10000}]),6);
 assert.ok(M.scheduledContributions([{offset:1,amount:4000}],12,3.35).future>M.scheduledContributions([{offset:12,amount:4000}],12,3.35).future);
 console.log('PASS: scheduled contributions compound after their own month, include target-month deposits, ignore past and out-of-horizon amounts, and change modeled home time');
+
+// Select a different destination and preserve distinct starting balance rates;
+// a market-loss scenario must not disguise a negative return as zero interest.
+const destinations=[{balance:21000,apy:3.35},{balance:5000,apy:5}];
+const destinationSchedule=[{offset:1,amount:3000},{offset:6,amount:2000}];
+const dest=M.savingsProjection(destinations,2000,12,destinationSchedule,1);
+close(dest.future,iter(21000,0,3.35,12)+iter(5000,2000,5,12)+iter(3000,0,5,11)+iter(2000,0,5,6));
+close(dest.starting,26000);close(dest.contributions,29000);close(dest.interest,dest.future-55000);
+const down=M.savingsProjection([{balance:21000,apy:-10}],2000,12,destinationSchedule);
+assert.ok(down.interest<0);close(down.future,iter(21000,2000,-10,12)+iter(3000,0,-10,11)+iter(2000,0,-10,6));
+close(M.savingsProjection(destinations,2000,12,destinationSchedule,999).future,M.savingsProjection(destinations,2000,12,destinationSchedule).future);
+console.log('PASS: chosen savings destination, independently retained account earnings, negative investment growth');
