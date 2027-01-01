@@ -1018,3 +1018,15 @@ button.household-number:hover,button.household-equation-number:hover{text-decora
 /* Native month controls need space for the full localized month, year and picker. */
 .savings-slider-control:has(.savings-date){grid-template-columns:minmax(0,1fr) minmax(185px,205px)}
 @media(max-width:720px){.savings-slider-control:has(.savings-date){grid-template-columns:minmax(0,1fr)}.savings-date input{width:100%}}
+
+
+/* Scheduled HYSA deposits use the same visual language as account balances. */
+.savings-hysa-breakdown{grid-template-columns:repeat(4,minmax(0,1fr))}
+.savings-lumps{margin-top:16px}
+.savings-lump-line{grid-template-columns:minmax(0,1.2fr) minmax(95px,.65fr) minmax(170px,1fr) minmax(120px,auto);align-items:start}
+.savings-lump-line input[type=month]{min-width:0;width:100%}
+.savings-lump-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:5px;min-width:0;padding-top:19px}
+.savings-lump-actions .savings-lump-toggle[aria-pressed=true]{background:var(--soft);color:var(--ink);border-color:var(--accent);font-weight:650}
+.savings-lump-status{flex:1 0 100%;text-align:right;overflow-wrap:anywhere}
+@media(max-width:850px){.savings-lump-line{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px}.savings-lump-line .savings-account-name{grid-column:1/-1}.savings-lump-actions{grid-column:1/-1;padding-top:0;justify-content:flex-end}.savings-lump-status{flex:1;text-align:right;order:-1}}
+@media(max-width:720px){.savings-hysa-breakdown{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}.savings-lump-line{grid-template-columns:minmax(0,1fr)}.savings-lump-line .savings-account-name,.savings-lump-actions{grid-column:1}.savings-lump-status{text-align:left}}

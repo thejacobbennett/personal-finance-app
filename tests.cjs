@@ -14,3 +14,17 @@ const rp=M.retirementProjection([{balance:100000},{balance:50000}],1000,7,420,2.
 const loss=M.retirementProjection([{balance:1000}],50,-10,12,0);close(loss.future,iter(1000,50,-10,12));assert.ok(loss.gain<0);close(loss.real,loss.future);
 const empty=M.retirementProjection([],0,6,720,2.5);close(empty.future,0);
 console.log('PASS: independently compounded multi-account savings, zero-interest case, 35-year retirement, inflation and downside scenarios');
+
+// A lump sum uses its own deposit month, not the starting-balance date.
+// Include multiple deposits in one month, zero APY, last-month inclusion,
+// stale dates, future dates outside the target, and invalid rows.
+const schedule=[{offset:1,amount:3000},{offset:1,amount:500},{offset:6,amount:12000},{offset:12,amount:4000},{offset:13,amount:999999},{offset:0,amount:999999},{offset:-2,amount:999999},{offset:3,amount:-500},{offset:1.5,amount:999999}];
+const spLump=M.savingsProjection([{balance:21000,apy:3.35},{balance:5000,apy:4}],2000,12,schedule);
+let independent=21000;for(let i=1;i<=12;i++)independent=independent*(1.0335**(1/12))+2000+(i===1?3500:i===6?12000:i===12?4000:0);
+close(spLump.future,independent+iter(5000,0,4,12));close(spLump.lumpContributions,19500);close(spLump.regularContributions,24000);close(spLump.contributions,43500);close(spLump.interest,spLump.future-26000-43500);
+close(M.savingsProjection([{balance:0,apy:0}],0,12,schedule).future,19500);
+close(M.scheduledContributions(schedule,0,3.35).future,0);
+close(M.scheduledContributions([{offset:12,amount:4000}],12,3.35).future,4000);
+assert.equal(M.monthsTo(10000,0,0,0,[{offset:6,amount:10000}]),6);
+assert.ok(M.scheduledContributions([{offset:1,amount:4000}],12,3.35).future>M.scheduledContributions([{offset:12,amount:4000}],12,3.35).future);
+console.log('PASS: scheduled contributions compound after their own month, include target-month deposits, ignore past and out-of-horizon amounts, and change modeled home time');
