@@ -2144,7 +2144,7 @@ function savingsMethodControl(p){
  const m=p.method,account=m.kind==='account',alternative=m.kind==='scenario';
  const desc=account?'New deposits go to '+p.accounts[m.destination].name+'. Other balances retain their own rates.':alternative?'What-if: the tracked starting balance and new deposits use this method’s return. Other balances keep their own rates.':'New deposits go to the tracked savings account. Other balances retain their own rates.';
  const rateField=m.id==='cash'?'<label>Assumed annual return (%)<input type="number" value="0" disabled aria-label="Assumed annual return (%)"></label>':field(m.kind==='tracked'?'Assumed APY (%)':'Assumed annual return (%)','save-proj-method-rate',m.rate,'number','min="'+(m.kind==='tracked'?'0':'-50')+'" max="30" step=".01"');
- return '<div class="savings-method-select"><div class="fields two">'+selField('Savings account / method','save-proj-method',p.methods.map(x=>[x.id,x.name]),m.id)+rateField+'</div><p class="fine muted">'+E(desc)+' '+(alternative?E(m.desc):'')+'</p></div>'
+ return '<div class="savings-method-select"><div class="fields two">'+selField('Savings account / method','save-proj-method',p.methods.map(x=>[x.id,Number(x.rate.toFixed(2))+'% — '+x.name]),m.id)+rateField+'</div><p class="fine muted">Dropdown percentages are assumed annual rates, not live quotes or guaranteed returns. '+E(desc)+' '+(alternative?E(m.desc):'')+'</p></div>'
 }
 function savingsMonthDistance(a,b){return (+b.slice(0,4)-+a.slice(0,4))*12+(+b.slice(5)-+a.slice(5))}
 function savingsPlannerAnchor(){const today=goalToday(),m=today.slice(0,7),last=new Date(+m.slice(0,4),+m.slice(5),0).getDate();return +today.slice(8)===last?m:M.shiftMonth(m,-1)}
