@@ -50,15 +50,15 @@ The fictional Morgan household is shown in all screenshots. Light and dark modes
 
 **Savings goals · phone dark mode**
 
-<img src="docs/screenshots/mobile-goals-dark.jpg" alt="Mobile savings goal milestones and progress, dark mode, fictional data" width="245">
+<img src="https://raw.githubusercontent.com/thejacobbennett/personal-finance-app/main/docs/screenshots/mobile-goals-dark.jpg" alt="Mobile savings goal milestones and progress, dark mode, fictional data" width="245">
 
 **Analytics · dark mode**
 
-![Desktop Analytics dark mode dashboard, fictional household](docs/screenshots/analytics-dark.jpg)
+![Desktop Analytics dark mode dashboard, fictional household](https://raw.githubusercontent.com/thejacobbennett/personal-finance-app/main/docs/screenshots/analytics-dark.jpg)
 
 **Analytics · mobile dark mode**
 
-<img src="docs/screenshots/mobile-analytics-dark.jpg" alt="Mobile Analytics showing the cash flow equation, period comparisons and health cards with fictional data" width="290">
+<img src="https://raw.githubusercontent.com/thejacobbennett/personal-finance-app/main/docs/screenshots/mobile-analytics-dark.jpg" alt="Mobile Analytics showing the cash flow equation, period comparisons and health cards with fictional data" width="290">
 
 ### Plan within your income
 
@@ -82,7 +82,7 @@ The following Spending, Plan and Growth examples illustrate detailed reports.
 - Compare financial ratios with labeled planning references. The app distinguishes take-home debt burden from lender gross-income DTI and identifies the modeled emergency reserve.
 
 ## Spending and transactions
-![Category drill-through and subcategory breakdown using fictional data](docs/screenshots/hierarchy.jpg)
+![Category drill-through and subcategory breakdown using fictional data](https://raw.githubusercontent.com/thejacobbennett/personal-finance-app/main/docs/screenshots/hierarchy.jpg)
 
 - On Spending, choose **Cash margin** or **Cumulative cash margin** in Trend view for household income less net spending, with optional income and spending context lines. The cumulative view starts at the first displayed month, sums recorded activity across calendar years and drills into the entire running period. Missing months are unplotted; transfers do not count. Category trend selections return to spending amounts. Wide chart cards stack interactive series legends to the right; narrow cards and phones keep compact legends below. Long legends scroll independently.
 - Expand category and subcategory hierarchies, toggle chart legends, isolate a category and drill to its transactions. Select a category in Chart breakdown and choose Category total or Subcategories; hover a category legend (or tap its menu) for the same shortcuts. Non-flat lines mark the first highest and lowest visible point with red and green outlines while keeping the series fill.
@@ -94,7 +94,7 @@ The following Spending, Plan and Growth examples illustrate detailed reports.
 - Request AI-assisted category/subcategory suggestions for review-flagged expenses. Suggestions are explicitly approved before updating records; the app reuses prior descriptions and human corrections during imports.
 
 ## Savings planning
-![Savings intensity and earlier spending benchmark with fictional data](docs/screenshots/plan.jpg)
+![Savings intensity and earlier spending benchmark with fictional data](https://raw.githubusercontent.com/thejacobbennett/personal-finance-app/main/docs/screenshots/plan.jpg)
 
 - Compare prior spending habits with current expenses; preserve protected commitments including new tuition or other recurring obligations.
 - Set category targets directly in the Plan tab; switch between targets, target tracking, spending changes, protected commitments and goals.
@@ -103,11 +103,11 @@ The following Spending, Plan and Growth examples illustrate detailed reports.
 - Select **Update savings** to enter a dated confirmed balance. Check-ins record actual net balance change (including deposits, withdrawals, interest or corrections), not expected contributions, cash margin or bank transfers inferred from the ledger. Same-day check-ins replace the day's balance; existing goals without history begin at the first confirmed check-in. Expand **Balance history** for dated values and changes. The monthly balance-growth estimate uses elapsed days from the first to latest check-in and is shown after at least 30 days. History is stored in the same private household state and included in backups.
 - Forecasts are conditional on the planned contribution and assumed annual percentage yield (APY); the optional deadline indicates whether that modeled path is on pace. No funds are transferred. Do not count the same savings in multiple goals.
 
-![Detailed savings goal progress with confirmed balance history, fictional data and dark mode](docs/screenshots/goals-dark.jpg)
+![Detailed savings goal progress with confirmed balance history, fictional data and dark mode](https://raw.githubusercontent.com/thejacobbennett/personal-finance-app/main/docs/screenshots/goals-dark.jpg)
 
 - Explore growth assumptions and recurring contributions in Growth. Housing is no longer a main tab; open Settings → Optional tools → Housing research and affordability for down-payment requirements, mortgage scenarios and dated market benchmarks. The listing search defaults to DeFuniak Springs, FL; legacy workspaces still using the previous exact default migrate on load. Listings are dated snapshots plus saved comparables, not live MLS data; Jackson metro prices remain a separately labeled comparison benchmark. Projections are hypothetical, not quotes or investment recommendations.
 
-![Savings growth scenarios with fictional data](docs/screenshots/growth.jpg)
+![Savings growth scenarios with fictional data](https://raw.githubusercontent.com/thejacobbennett/personal-finance-app/main/docs/screenshots/growth.jpg)
 
 ### Import Capital One savings balance
 
